@@ -384,6 +384,8 @@ footer nav a { color: var(--muted); }
 }
 .guide-shot figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
 .guide-back { margin: 28px 0 0; }
+
+.guide-reviewed { margin: 8px 0 16px; color: var(--muted); font-size: 14px; font-weight: 600; }
 .more-guides { margin-top: 36px; }
 .more-guides h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.02em; }
 .header-inner.has-wide-nav nav a { padding: 8px 6px; }
