@@ -3,17 +3,120 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spitothiki · Oikos Labs</title>
-  <meta name="description" content="Spitothiki: a free app for your household stock, shopping and expenses. Works without an account. The app is in Greek.">
+  <title>Spitothiki: scan receipt QR codes, shopping list and household expenses · Oikos Labs</title>
+  <meta name="description" content="A free app to scan Greek AADE receipt QR codes, keep a shopping list, track food expiry dates, manage bills and instalments, and plan a household budget. No ads. Works without an account. The app is in Greek.">
+  <link rel="canonical" href="https://oikoslabs.github.io/en/spitothiki.html">
   <meta name="theme-color" content="#f5f6f0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121a16" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Oikos Labs">
+  <meta property="og:title" content="Spitothiki: scan receipt QR codes, shopping list and household expenses">
+  <meta property="og:description" content="A free app for receipts, a shopping list, food expiry dates, bills and instalments. No ads. Works without an account. The app is in Greek.">
+  <meta property="og:url" content="https://oikoslabs.github.io/en/spitothiki.html">
+  <meta property="og:image" content="https://oikoslabs.github.io/shots/home.webp">
+  <meta property="og:image:alt" content="Spitothiki home screen with the monthly budget">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="el_GR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Spitothiki: scan receipt QR codes, shopping list and household expenses">
+  <meta name="twitter:description" content="A free app for receipts, a shopping list, food expiry dates, bills and instalments. No ads. The app is in Greek.">
+  <meta name="twitter:image" content="https://oikoslabs.github.io/shots/home.webp">
   <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="../icons/icon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="alternate" hreflang="el" href="https://oikoslabs.github.io/spitothiki.html">
   <link rel="alternate" hreflang="en" href="https://oikoslabs.github.io/en/spitothiki.html">
   <link rel="alternate" hreflang="x-default" href="https://oikoslabs.github.io/spitothiki.html">
-  <link rel="stylesheet" href="../styles.css?v=7">
+  <link rel="stylesheet" href="../styles.css?v=8">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Spitothiki",
+    "alternateName": "Σπιτοθήκη",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Web, Android",
+    "url": "https://spitothiki.web.app/",
+    "downloadUrl": "https://spitothiki.web.app/",
+    "image": "https://oikoslabs.github.io/shots/home.webp",
+    "screenshot": [
+      "https://oikoslabs.github.io/shots/receipts.webp",
+      "https://oikoslabs.github.io/shots/shopping.webp",
+      "https://oikoslabs.github.io/shots/bills.webp",
+      "https://oikoslabs.github.io/shots/expiries.webp"
+    ],
+    "description": "A free app to scan Greek AADE receipt QR codes, keep a shopping list, track food expiry dates, manage bills and instalments, and plan a household budget.",
+    "inLanguage": "el",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Oikos Labs",
+      "url": "https://oikoslabs.github.io/"
+    },
+    "featureList": [
+      "Scan AADE receipt QR codes",
+      "Shopping list",
+      "Food expiry date tracking",
+      "Bills and instalments",
+      "Household budget",
+      "Household calendar",
+      "Fuel and trip logging"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Where is my data stored?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "If you don't sign in, your data stays on your device and does not leave it. If you sign in with Google or email, it is synced to Firebase (Google) and only members of your household can see it. Photos and PDFs of receipts or bills are read on the device and are not uploaded."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need to install it from the Play Store?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Spitothiki opens in the browser on a phone or a computer. On Android you can add it to your home screen as an app."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is Spitothiki free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Spitothiki is free, with no ads."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it work on iPhone?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, in the browser (Safari). You can add it to your Home Screen. There is no separate app on the App Store."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it have ads?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. There are no ads and we don't sell data. We don't use tracking cookies."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -33,8 +136,8 @@
   </header>
   <main id="main" class="wrap">
     <p class="eyebrow">For home</p>
-    <h1>Spitothiki: your household stock, shopping and expenses in one app</h1>
-    <p class="lede">A free app for your household stock, shopping and expenses. It works without an account. No ads, and we don't sell data.</p>
+    <h1>Spitothiki: receipts, a shopping list and household expenses in one app</h1>
+    <p class="lede">A free app for household expenses, a shopping list, your stock and your bills. Scan the QR code on an AADE receipt (the Greek tax authority), check food expiry dates, and keep instalments and a household budget. It works without an account. No ads, and we don't sell data.</p>
     <div class="actions hero-actions">
       <a class="button button-primary" href="https://spitothiki.web.app/?src=oikoslabs">Open Spitothiki</a>
     </div>
@@ -46,26 +149,26 @@
       <ul class="shot-grid">
         <li>
           <figure>
-            <img src="../shots/home.webp" alt="Spitothiki home screen with the monthly budget, calendar and expenses" width="390" height="844">
-            <figcaption>Home</figcaption>
+            <img src="../shots/receipts.webp" alt="A supermarket receipt after scanning its QR code, with the items and amounts" width="390" height="844" fetchpriority="high">
+            <figcaption>Receipt scan</figcaption>
           </figure>
         </li>
         <li>
           <figure>
-            <img src="../shots/receipts.webp" alt="A supermarket receipt with its items and amounts" width="390" height="844">
-            <figcaption>Receipts</figcaption>
+            <img src="../shots/shopping.webp" alt="A shopping list with bread, eggs, bananas and coffee" width="390" height="844" loading="lazy">
+            <figcaption>Shopping list</figcaption>
           </figure>
         </li>
         <li>
           <figure>
-            <img src="../shots/expiries.webp" alt="Stock items that expire within the next few days" width="390" height="844">
+            <img src="../shots/bills.webp" alt="Household bills including income tax in instalments and an electricity bill" width="390" height="844" loading="lazy">
+            <figcaption>Bills and instalments</figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure>
+            <img src="../shots/expiries.webp" alt="Food expiry dates in the pantry, with yogurt expiring tomorrow and milk in three days" width="390" height="844" loading="lazy">
             <figcaption>Expiry dates</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="../shots/calendar.webp" alt="Household calendar showing a product expiry and an electricity bill" width="390" height="844">
-            <figcaption>Calendar</figcaption>
           </figure>
         </li>
       </ul>
@@ -75,14 +178,48 @@
       <h2 id="features-title">What Spitothiki does</h2>
       <ul class="feature-list">
         <li>Scan the QR code on an AADE receipt (the Greek tax authority) and the items and total are filled in for you.</li>
-        <li>See what is about to expire in your stock.</li>
+        <li>Check food expiry dates in your household stock.</li>
         <li>Keep a shopping list and share it with your household, if you sign in.</li>
+        <li>Manage bills and instalments, with a payment calendar.</li>
+        <li>Household expenses and a monthly household budget.</li>
         <li>A household calendar with expiry dates, bills and events.</li>
-        <li>A monthly budget.</li>
         <li>Export receipts to PDF.</li>
-        <li>Recipes.</li>
+        <li>Recipes from what you already have in stock.</li>
         <li>Fuel and trip logging.</li>
       </ul>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <ul class="faq-list">
+        <li>
+          <h3>Where is my data stored?</h3>
+          <p>If you don't sign in, your data stays on your device and does not leave it. If you sign in with Google or email, it is synced to Firebase (Google) and only members of your household can see it. Photos and PDFs of receipts or bills are read on the device and are not uploaded.</p>
+        </li>
+        <li>
+          <h3>Do I need to install it from the Play Store?</h3>
+          <p>No. Spitothiki opens in the browser on a phone or a computer. On Android you can add it to your home screen as an app.</p>
+        </li>
+        <li>
+          <h3>Is Spitothiki free?</h3>
+          <p>Yes. Spitothiki is free, with no ads.</p>
+        </li>
+        <li>
+          <h3>Does it work on iPhone?</h3>
+          <p>Yes, in the browser (Safari). You can add it to your Home Screen. There is no separate app on the App Store.</p>
+        </li>
+        <li>
+          <h3>Does it have ads?</h3>
+          <p>No. There are no ads and we don't sell data. We don't use tracking cookies.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="cta-bottom" aria-labelledby="cta-title">
+      <h2 id="cta-title">Try it for free</h2>
+      <div class="actions">
+        <a class="button button-primary" href="https://spitothiki.web.app/?src=oikoslabs">Open Spitothiki</a>
+      </div>
     </section>
   </main>
   <footer>

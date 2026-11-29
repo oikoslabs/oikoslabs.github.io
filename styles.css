@@ -316,3 +316,16 @@ footer nav a { color: var(--muted); }
   .header-inner nav { gap: 0; }
   .header-inner nav a { padding: 8px 6px; font-size: 14px; }
 }
+
+/* v8: Spitothiki landing FAQ + SEO */
+.faq { margin-top: 36px; }
+.faq h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.02em; }
+.faq-list { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.faq-list li {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.faq-list h3 { margin: 0 0 8px; font-size: 17px; letter-spacing: -.01em; }
+.faq-list p { margin: 0; color: var(--muted); }
