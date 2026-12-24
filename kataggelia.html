@@ -376,6 +376,22 @@
       }
       .oikos-print-body { white-space: pre-wrap; margin: 0; font-family: inherit; }
     }
+    .epi-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--green-soft);
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+    .epi-banner a { color: var(--green); font-weight: 700; text-decoration: none; }
+    .epi-banner a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -402,6 +418,10 @@
   </div>
 
   <main id="main" class="kat-wrap oikos-no-print">
+    <div class="epi-banner oikos-no-print">
+      <span>Ψάχνεις επιστολή για τηλεφωνία, ρεύμα, ενοίκιο ή πτήσεις;</span>
+      <a href="epistoles.html">Όλες οι Έτοιμες Επιστολές →</a>
+    </div>
     <a class="kat-back" href="index.html">← Πίσω στην αρχική του Oikos Labs</a>
     <p class="eyebrow">Oikos Labs · Δωρεάν εργαλείο</p>
     <h1>Έτοιμη Καταγγελία Καταναλωτή</h1>
