@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOS QR / Κάρτα Έκτακτης Ανάγκης (ICE) — Oikos Labs</title>
+<meta name="description" content="Δωρεάν SOS QR: φτιάξε κάρτα έκτακτης ανάγκης (ICE) ως φόντο οθόνης κλειδώματος ή αυτοκόλλητα Α4 με ομάδα αίματος, αλλεργίες, τηλέφωνα έκτακτης ανάγκης και QR που ανοίγει σε iPhone και Android. 100% ιδιωτικό, χωρίς server.">
+<link rel="canonical" href="https://oikoslabs.github.io/sos/">
+<meta property="og:title" content="SOS QR / Κάρτα Έκτακτης Ανάγκης (ICE) — Oikos Labs">
+<meta property="og:description" content="Δωρεάν SOS QR: κάρτα έκτακτης ανάγκης (ICE) για την οθόνη κλειδώματος και αυτοκόλλητα Α4, με QR που ανοίγει σε iPhone και Android. Τα στοιχεία μένουν μόνο στη συσκευή σου.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oikoslabs.github.io/sos/">
+<meta property="og:site_name" content="Oikos Labs">
+<meta property="og:locale" content="el_GR">
+<meta property="og:image" content="https://oikoslabs.github.io/sos/icon-512.png">
+<meta name="twitter:title" content="SOS QR / Κάρτα Έκτακτης Ανάγκης (ICE) — Oikos Labs">
+<meta name="twitter:card" content="summary">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#e53935">
+<style>
+:root{--bg:#121212;--card:#1e1e1e;--accent:#e53935;--muted:#aaa}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#fff;margin:0;padding:16px;display:flex;justify-content:center}
+.container{max-width:520px;width:100%;background:var(--card);padding:20px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{color:var(--accent);margin:0;font-size:1.35rem}
+.sub{color:var(--muted);font-size:.9rem;margin:6px 0 16px}
+.lang{display:flex;gap:4px}
+.lang button{background:#2a2a2a;color:#ccc;border:1px solid #444;padding:6px 10px;border-radius:6px;font-weight:bold;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.fg{margin-bottom:14px}
+label,.lbl{display:block;margin-bottom:5px;font-weight:600;font-size:.9rem;color:#ccc}
+.req{color:var(--accent)}
+input,select,textarea{width:100%;padding:10px;border-radius:6px;border:1px solid #333;background:#2a2a2a;color:#fff;font-size:1rem;font-family:inherit}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[aria-invalid=true]{border-color:#ff5252}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:#333;border:1px solid #555;color:#ddd;padding:6px 11px;border-radius:16px;font-size:.8rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.hint{color:var(--muted);font-size:.8rem;margin-top:4px}
+fieldset{border:1px solid #333;border-radius:8px;padding:10px 12px 2px;margin:0 0 14px}
+legend{color:#ccc;font-weight:600;font-size:.9rem;padding:0 4px}
+details{margin:0 0 14px;border:1px solid #333;border-radius:8px;padding:10px 12px}
+summary{cursor:pointer;font-weight:600;color:#ddd}
+.btns{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;padding:13px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:.95rem;color:#fff;background:var(--accent)}
+.btn.sec{background:#0288d1}
+.btn.print{width:100%;margin-top:10px;background:#2e7d32;font-size:.95rem;line-height:1.3}
+#msg{min-height:1.2em;margin-top:10px;font-size:.9rem;text-align:center}
+#msg.err{color:#ff6b6b}#msg.ok{color:#81c784}
+#dense{display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:#3a2e12;border:1px solid #b8860b;color:#ffe082;font-size:.88rem;line-height:1.4}
+#dense.show{display:block}
+#contacts .chead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rm{background:none;border:1px solid #666;color:#ddd;border-radius:6px;width:32px;height:28px;cursor:pointer;font-size:.9rem;line-height:1}
+.addc{width:100%;background:#2a2a2a;border:1px dashed #777;color:#fff;padding:11px;border-radius:8px;font-weight:700;font-size:.95rem;cursor:pointer;margin:0 0 14px}
+.addc[hidden]{display:none}
+canvas#cv{width:100%;max-width:300px;display:block;margin:16px auto 0;border-radius:14px;border:1px solid #444}
+.guide{font-size:.88rem;color:#ccc;line-height:1.45}.guide h3{font-size:.95rem;margin:10px 0 4px;color:#fff}.guide ol{margin:0;padding-left:20px}
+.note{font-size:.82rem;color:var(--muted);line-height:1.45;margin-top:14px}
+.brand{font-size:.8rem;color:#888;text-align:center;margin-top:16px}
+.brand a{color:#aaa;text-decoration:underline;text-underline-offset:2px}
+.del{background:none;border:1px solid #555;color:#ccc;padding:8px 12px;border-radius:6px;cursor:pointer;margin-top:8px}
+#upd{display:none;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#333;padding:10px 14px;border-radius:8px;gap:10px;align-items:center;box-shadow:0 4px 14px #000}
+#upd button{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:bold;cursor:pointer}
+
+/* ---------- Emergency view (what a rescuer sees after scanning) ---------- */
+#emg{display:none;width:100%;max-width:560px}
+body.emergency{background:#f4f4f4;color:#111;padding:0;display:block}
+body.emergency .container{display:none}
+body.emergency #emg{display:block;margin:0 auto}
+.emg-head{background:#c62828;color:#fff;text-align:center;padding:18px 14px 16px}
+.emg-head .big{font-size:1.9rem;font-weight:900;letter-spacing:.5px;line-height:1.15}
+.emg-head .small{font-size:1rem;font-weight:700;opacity:.95;margin-top:4px}
+.emg-body{padding:14px}
+.call112{display:block;text-align:center;background:#c62828;color:#fff;text-decoration:none;font-weight:900;font-size:1.7rem;padding:18px 12px;border-radius:14px;margin:0 0 14px;box-shadow:0 3px 0 #8e1b1b}
+.call112 span{display:block;font-size:.95rem;font-weight:700;opacity:.95;margin-top:2px}
+.card{background:#fff;border:1px solid #ddd;border-left:8px solid #555;border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.card .k{font-size:.82rem;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.3px}
+.card .v{font-size:1.45rem;font-weight:800;color:#111;margin-top:3px;overflow-wrap:anywhere;white-space:pre-wrap}
+.card.blood{border-left-color:#c62828}
+.card.blood .v{font-size:2.4rem;color:#c62828}
+.card.allergy{border-left-color:#e65100;background:#fff3e0;border-color:#ffcc80}
+.card.allergy .k{color:#bf360c}
+.card.allergy .v{color:#b71c1c}
+.card.contact{border-left-color:#1565c0}
+.callbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:#1565c0;color:#fff;text-decoration:none;font-weight:800;font-size:1.25rem;padding:14px;border-radius:10px}
+.emg-note{font-size:.9rem;color:#444;text-align:center;margin:14px 6px;line-height:1.45}
+.emg-foot{text-align:center;padding:6px 10px 26px}
+.emg-foot a{color:#555;font-size:.9rem}
+.emg-err{background:#fff;border:2px solid #c62828;border-radius:12px;padding:16px;margin:0 0 12px;font-size:1.05rem;line-height:1.45}
+
+/* ---------- A4 sticker sheet (print only) ---------- */
+#sheet{display:none}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff!important;margin:0;padding:0;overflow:visible}
+  body>*{display:none!important}
+  body>#sheet{display:grid!important}
+  #sheet{width:210mm;height:296mm;padding:8mm 9mm;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:0;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sticker{border:0.3mm dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;padding-bottom:2mm;background:#fff;color:#000;break-inside:avoid;page-break-inside:avoid}
+  .st-head{width:100%;background:#c62828;color:#fff;text-align:center;font-weight:900;font-size:12.5pt;padding:2.6mm 1mm;letter-spacing:.2px}
+  .st-qr{width:54mm;height:54mm;margin:2.5mm 0 1.5mm;image-rendering:pixelated;image-rendering:crisp-edges}
+  .st-scan{font-size:9.5pt;font-weight:700;text-align:center;line-height:1.25;padding:0 2mm}
+  .st-badges{display:flex;gap:3mm;margin-top:2mm;align-items:center}
+  .st-badge{border:0.6mm solid #c62828;color:#c62828;border-radius:2mm;font-weight:900;font-size:12pt;padding:0.6mm 3mm}
+  .st-badge.b112{background:#c62828;color:#fff}
+}
+</style>
+</head>
+<body>
+<main class="container" id="editor">
+  <header>
+    <h1 data-t="title">ICE – Έκτακτη ανάγκη</h1>
+    <div class="lang" role="group" aria-label="Γλώσσα / Language">
+      <button type="button" data-lang="GR" aria-pressed="true">ΕΛ</button>
+      <button type="button" data-lang="EN" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <p class="sub" data-t="intro"></p>
+
+  <div class="fg"><label for="name" data-t="name"></label><input id="name" type="text" autocomplete="name"></div>
+  <div class="fg"><label for="blood" data-t="blood"></label>
+    <select id="blood"><option value="" data-t="unknown"></option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option><option>O+</option><option>O−</option></select></div>
+  <div class="fg"><label for="allergies" data-t="allergies"></label><input id="allergies" type="text">
+    <div class="chips" data-for="allergies"><button type="button" class="chip" data-v="penicillin"></button></div></div>
+  <div class="fg"><label for="conditions" data-t="conditions"></label><input id="conditions" type="text">
+    <div class="chips" data-for="conditions">
+      <button type="button" class="chip" data-v="diabetes"></button><button type="button" class="chip" data-v="asthma"></button><button type="button" class="chip" data-v="epilepsy"></button><button type="button" class="chip" data-v="heart"></button><button type="button" class="chip" data-v="pacemaker"></button><button type="button" class="chip" data-v="pregnancy"></button><button type="button" class="chip" data-v="donor"></button>
+    </div></div>
+  <div class="fg"><label for="meds" data-t="meds"></label><input id="meds" type="text">
+    <div class="chips" data-for="meds"><button type="button" class="chip" data-v="anticoag"></button></div></div>
+  <div class="fg"><label for="notes" data-t="notes"></label><textarea id="notes"></textarea></div>
+
+  <div id="contacts"></div>
+  <button type="button" class="addc" id="addContact"></button>
+
+  <details><summary data-t="appearance"></summary>
+    <div class="fg" style="margin-top:10px"><label for="size" data-t="size"></label>
+      <select id="size"><option value="auto" data-t="auto"></option><option value="1179x2556">iPhone 14/15/16 (1179×2556)</option><option value="1290x2796">iPhone Pro Max / Plus (1290×2796)</option><option value="750x1334">iPhone SE (750×1334)</option><option value="1080x2400">Android FHD+ (1080×2400)</option><option value="1440x3200">Android QHD+ (1440×3200)</option><option value="1080x1920">1080×1920</option></select></div>
+    <div class="fg"><label for="bg" data-t="bg"></label><input id="bg" type="file" accept="image/*"></div>
+  </details>
+
+  <div class="btns"><button type="button" class="btn" id="dl" data-t="download"></button><button type="button" class="btn sec" id="share" data-t="share" hidden></button></div>
+  <button type="button" class="btn print" id="printBtn" data-t="print"></button>
+  <div id="msg" role="alert" aria-live="assertive"></div>
+  <div id="dense" role="status" data-t="dense"></div>
+  <canvas id="cv" role="img" aria-label=""></canvas>
+
+  <details style="margin-top:16px"><summary data-t="howto"></summary><div class="guide" data-t="guide" data-html></div></details>
+  <details style="margin-top:0"><summary data-t="stickersHow"></summary><div class="guide" data-t="stickersGuide" data-html></div></details>
+
+  <p class="note" data-t="call112"></p>
+  <p class="note" data-t="disclaimer"></p>
+  <p class="note"><span data-t="privacy"></span><br><button type="button" class="del" id="del" data-t="delete"></button></p>
+  <p class="brand"><a href="https://oikoslabs.github.io/">← Oikos Labs</a></p>
+</main>
+
+<section id="emg" aria-live="polite"></section>
+<div id="sheet" aria-hidden="true"></div>
+<div id="upd" role="status"><span data-t="newver"></span><button type="button" id="updBtn" data-t="reload"></button></div>
+
+<script src="./qrcode.js"></script>
+<script>
+qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+const APP_URL = 'https://oikoslabs.github.io/sos/';
+const T = {
+ GR:{title:'ICE – Έκτακτη ανάγκη',intro:'Φτιάξε ταπετσαρία για την οθόνη κλειδώματος ή αυτοκόλλητα Α4 με τα βασικά ιατρικά σου στοιχεία και QR, ώστε να τα βλέπει ένας διασώστης χωρίς να ξεκλειδώσει το κινητό. Το QR ανοίγει σε iPhone και Android.',
+  name:'Όνομα ή αρχικά',blood:'Ομάδα αίματος',unknown:'Άγνωστο',allergies:'Αλλεργίες',conditions:'Παθήσεις',meds:'Φάρμακα',notes:'Σημειώσεις (προαιρετικά)',c1:'Επαφή έκτακτης ανάγκης',c2:'Δεύτερη επαφή (προαιρετικά)',cname:'Όνομα',cphone:'Τηλέφωνο',
+  appearance:'Μέγεθος & φόντο',size:'Μέγεθος οθόνης',auto:'Αυτόματο (αυτό το κινητό)',bg:'Εικόνα φόντου (προαιρετικά)',download:'ΛΗΨΗ ΤΑΠΕΤΣΑΡΙΑΣ',share:'ΚΟΙΝΟΠΟΙΗΣΗ',
+  print:'Εκτύπωση αυτοκόλλητων Α4 (κράνος · ποδήλατο · τσάντα)',
+  howto:'Πώς τη βάζω στην οθόνη κλειδώματος',
+  guide:'<h3>iPhone</h3><ol><li>Πάτα «Λήψη» ή «Κοινοποίηση» → «Αποθήκευση εικόνας».</li><li>Ρυθμίσεις → Ταπετσαρία → Προσθήκη νέας ταπετσαρίας → Φωτογραφίες.</li><li>Διάλεξε την εικόνα, πάτα «Προσθήκη» → «Ορισμός ως ζεύγος ταπετσαριών».</li></ol><h3>Android</h3><ol><li>Πάτα «Λήψη» (αποθηκεύεται στις Λήψεις/Γκαλερί).</li><li>Άνοιξε την εικόνα στη Γκαλερί → ⋮ → «Ορισμός ως ταπετσαρία».</li><li>Διάλεξε «Οθόνη κλειδώματος».</li></ol>',
+  stickersHow:'Πώς τυπώνω τα αυτοκόλλητα',
+  stickersGuide:'<ol><li>Πάτα «Εκτύπωση αυτοκόλλητων Α4».</li><li>Διάλεξε εκτυπωτή ή «Αποθήκευση ως PDF».</li><li>Τύπωσε σε αυτοκόλλητο χαρτί Α4 ή απλό χαρτί (και κόλλησέ το με διάφανη ταινία), σε πραγματικό μέγεθος (100%).</li><li>Κόψε στις διακεκομμένες γραμμές και κόλλησε σε κράνος, ποδήλατο ή τσάντα.</li></ol>',
+  call112:'🚑 Σε έκτακτη ανάγκη, κάλεσε πρώτα το 112.',
+  disclaimer:'Δεν αντικαθιστά ιατρική συμβουλή. Συμπλήρωσε και το επίσημο Ιατρικό ID του iPhone (εφαρμογή Υγεία) ή τις «Πληροφορίες έκτακτης ανάγκης» του Android, που φαίνονται κι αυτές χωρίς ξεκλείδωμα.',
+  privacy:'🔒 Τα στοιχεία σου μένουν μόνο σε αυτή τη συσκευή. Το QR περιέχει έναν σύνδεσμο με τα στοιχεία μετά το «#», που δεν στέλνεται ποτέ σε κανέναν server: η σελίδα τα διαβάζει μόνο μέσα στο κινητό όποιου σκανάρει.',delete:'Διαγραφή των δεδομένων μου',deleted:'Τα δεδομένα διαγράφηκαν.',confirmDel:'Να διαγραφούν όλα τα στοιχεία από αυτή τη συσκευή;',
+  contactN:'Επαφή έκτακτης ανάγκης',addContact:'+ Προσθήκη επαφής',removeContact:'Αφαίρεση επαφής',moreQR:'ακόμη στο QR',
+  needPhone:'Συμπλήρωσε τουλάχιστον ένα τηλέφωνο έκτακτης ανάγκης.',badPhone:'Το τηλέφωνο δεν φαίνεται σωστό. Γράψε π.χ. 6912345678 ή +306912345678.',
+  shareFail:'Η κοινοποίηση δεν είναι διαθέσιμη, έγινε λήψη της εικόνας.',saved:'Η εικόνα αποθηκεύτηκε.',newver:'Υπάρχει νέα έκδοση.',reload:'Ανανέωση',
+  dense:'⚠️ Σύντομα κείμενα = πιο εύκολο σκανάρισμα. Τα μεγάλα κείμενα κάνουν το QR πιο πυκνό και πιο δύσκολο να διαβαστεί από μακριά.',
+  canvasLabel:'Προεπισκόπηση ταπετσαρίας έκτακτης ανάγκης',
+  chips:{penicillin:'Πενικιλίνη',diabetes:'Διαβήτης Τ1',asthma:'Άσθμα',epilepsy:'Επιληψία',heart:'Καρδιοπάθεια',pacemaker:'Βηματοδότης',pregnancy:'Εγκυμοσύνη',donor:'Δωρητής οργάνων',anticoag:'Αντιπηκτικά'},
+  q:{blood:'Ομάδα αίματος',allergies:'Αλλεργίες',conditions:'Παθήσεις',meds:'Φάρμακα'},
+  w:{banner:'ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ · ICE',call:'ΚΛΗΣΗ',scan:'Σκάναρε με την κάμερα · Scan',unknown:'Άγνωστο'}},
+ EN:{title:'ICE – Emergency',intro:'Create a lock-screen wallpaper or A4 stickers with your key medical info and a QR code, so a first responder can see it without unlocking your phone. The QR opens on iPhone and Android.',
+  name:'Name or initials',blood:'Blood type',unknown:'Unknown',allergies:'Allergies',conditions:'Conditions',meds:'Medications',notes:'Notes (optional)',c1:'Emergency contact',c2:'Second contact (optional)',cname:'Name',cphone:'Phone',
+  appearance:'Size & background',size:'Screen size',auto:'Auto (this phone)',bg:'Background image (optional)',download:'DOWNLOAD WALLPAPER',share:'SHARE',
+  print:'Print A4 stickers (helmet · bike · bag)',
+  howto:'How to set it on the lock screen',
+  guide:'<h3>iPhone</h3><ol><li>Tap “Download” or “Share” → “Save Image”.</li><li>Settings → Wallpaper → Add New Wallpaper → Photos.</li><li>Pick the image, tap “Add” → “Set as Wallpaper Pair”.</li></ol><h3>Android</h3><ol><li>Tap “Download” (saved to Downloads/Gallery).</li><li>Open it in Gallery → ⋮ → “Set as wallpaper”.</li><li>Choose “Lock screen”.</li></ol>',
+  stickersHow:'How to print the stickers',
+  stickersGuide:'<ol><li>Tap “Print A4 stickers”.</li><li>Choose a printer or “Save as PDF”.</li><li>Print on A4 sticker paper or plain paper (then cover with clear tape), at actual size (100%).</li><li>Cut along the dashed lines and stick on a helmet, bike or bag.</li></ol>',
+  call112:'🚑 In an emergency, call 112 first.',
+  disclaimer:'Not a substitute for medical advice. Also fill in the official iPhone Medical ID (Health app) or Android “Emergency information”, which are also visible without unlocking.',
+  privacy:'🔒 Your data stays on this device only. The QR holds a link with your details after the “#”, which is never sent to any server: the page reads it only inside the phone that scans it.',delete:'Delete my data',deleted:'Your data was deleted.',confirmDel:'Delete all data from this device?',
+  contactN:'Emergency contact',addContact:'+ Add contact',removeContact:'Remove contact',moreQR:'more in QR',
+  needPhone:'Enter at least one emergency phone number.',badPhone:'That phone number does not look right. E.g. 6912345678 or +306912345678.',
+  shareFail:'Sharing is not available, the image was downloaded instead.',saved:'Image saved.',newver:'A new version is available.',reload:'Reload',
+  dense:'⚠️ Short text = easier scanning. Long text makes the QR denser and harder to read from a distance.',
+  canvasLabel:'Emergency wallpaper preview',
+  chips:{penicillin:'Penicillin',diabetes:'Type 1 diabetes',asthma:'Asthma',epilepsy:'Epilepsy',heart:'Heart disease',pacemaker:'Pacemaker',pregnancy:'Pregnancy',donor:'Organ donor',anticoag:'Anticoagulants'},
+  q:{blood:'Blood type',allergies:'Allergies',conditions:'Conditions',meds:'Medications'},
+  w:{banner:'EMERGENCY · ICE',call:'CALL',scan:'Scan with camera · Σκάναρε',unknown:'Unknown'}}
+};
+const $ = id => document.getElementById(id);
+const FIELDS = ['name','blood','allergies','conditions','meds','notes','size'];
+const MAX_CONTACTS = 5;
+let contactCount = 2;
+const KEY = 'ice_data';
+let lang = 'GR', bgImg = null, timer;
+const t = () => T[lang];
+const DASH = '—';
+
+function contactEls(){ return [...document.querySelectorAll('#contacts fieldset')]; }
+function contactValues(){ return contactEls().map(fs=>({name:fs.querySelector('.cname').value, phone:fs.querySelector('.cphone').value})); }
+function save(){ const d={lang}; FIELDS.forEach(f=>d[f]=$(f).value);
+  const cs=contactValues(); d.contacts=cs;
+  // keep the old 2-contact keys too, so older saved-data readers still work
+  d.c1name=cs[0]?cs[0].name:''; d.c1phone=cs[0]?cs[0].phone:''; d.c2name=cs[1]?cs[1].name:''; d.c2phone=cs[1]?cs[1].phone:'';
+  try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} }
+function contactLegend(i){ return `${t().contactN} ${i+1}` + (i===0 ? ' *' : (lang==='GR' ? ' (προαιρετικά)' : ' (optional)')); }
+function renderContacts(list){
+  list = (list && list.length ? list : [{},{}]).slice(0, MAX_CONTACTS);
+  while(list.length < 2) list.push({});
+  contactCount = list.length;
+  const box=$('contacts'); box.innerHTML='';
+  list.forEach((c,i)=>{
+    const fs=document.createElement('fieldset'); fs.dataset.i=i;
+    const head=document.createElement('div'); head.className='chead';
+    const lg=document.createElement('legend'); lg.textContent=contactLegend(i); head.appendChild(lg);
+    if(i>=2){ const rm=document.createElement('button'); rm.type='button'; rm.className='rm'; rm.textContent='✕'; rm.setAttribute('aria-label', t().removeContact+' '+(i+1)); rm.title=t().removeContact;
+      rm.addEventListener('click',()=>{ const cur=contactValues(); cur.splice(i,1); renderContacts(cur); save(); refreshPayload(); }); head.appendChild(rm); }
+    fs.appendChild(head);
+    const row=document.createElement('div'); row.className='row';
+    const idn='c'+(i+1)+'name', idp='c'+(i+1)+'phone';
+    row.innerHTML = `<div class="fg"><label for="${idn}">${t().cname}</label><input id="${idn}" class="cname" type="text"></div>`
+      + `<div class="fg"><label for="${idp}">${t().cphone}${i===0?' <span class="req" aria-hidden="true">*</span>':''}</label><input id="${idp}" class="cphone" type="tel" placeholder="69…"${i===0?' autocomplete="tel" aria-describedby="msg"':''}></div>`;
+    fs.appendChild(row); box.appendChild(fs);
+    fs.querySelector('.cname').value = c.name || '';
+    fs.querySelector('.cphone').value = c.phone || '';
+  });
+  $('addContact').hidden = contactCount >= MAX_CONTACTS;
+  $('addContact').textContent = t().addContact;
+}
+function addContact(){
+  if(contactCount>=MAX_CONTACTS) return;
+  const cur=contactValues(); cur.push({}); renderContacts(cur); save();
+  const last=contactEls().pop(); last.querySelector('.cname').focus();
+}
+function relabelContacts(){
+  contactEls().forEach((fs,i)=>{ fs.querySelector('legend').textContent=contactLegend(i); const rm=fs.querySelector('.rm'); if(rm){ rm.setAttribute('aria-label', t().removeContact+' '+(i+1)); rm.title=t().removeContact; }
+    const labs=fs.querySelectorAll('label'); labs[0].textContent=t().cname; labs[1].childNodes[0].nodeValue=t().cphone+' '; });
+  $('addContact').textContent=t().addContact;
+}
+function load(){
+  let d=null; try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(!d){ // migrate from old version
+    const o=k=>localStorage.getItem('ice_'+k)||'';
+    if(o('name')||o('phone')||o('medical')){ d={name:o('name'),allergies:o('medical'),c1phone:o('phone'),lang:o('lang')==='EN'?'EN':'GR'};
+      const b=o('blood').toUpperCase().replace('-','−').replace(/\s/g,''); if(['A+','A−','B+','B−','AB+','AB−','O+','O−'].includes(b)) d.blood=b; }
+  }
+  if(d && d.lang==='EN') lang='EN';
+  if(d) FIELDS.forEach(f=>{ if(d[f]!=null) $(f).value=d[f]; });
+  let list=null;
+  if(d && Array.isArray(d.contacts)) list=d.contacts.map(c=>({name:(c&&c.name)||'', phone:(c&&c.phone)||''}));
+  else if(d) list=[{name:d.c1name||'', phone:d.c1phone||''},{name:d.c2name||'', phone:d.c2phone||''}]; // old 2-contact format
+  renderContacts(list);
+}
+function setLang(l){
+  lang=l; document.documentElement.lang = l==='GR'?'el':'en';
+  document.querySelectorAll('[data-t]').forEach(el=>{ const v=t()[el.dataset.t]; if(el.hasAttribute('data-html')) el.innerHTML=v; else el.textContent=v; });
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  document.querySelectorAll('.chip').forEach(c=>c.textContent=t().chips[c.dataset.v]);
+  $('cv').setAttribute('aria-label',t().canvasLabel);
+  syncChips(); relabelContacts(); save(); schedule();
+}
+const items = v => v.split(/\s*[,;]\s*/).map(s=>s.trim()).filter(Boolean);
+function chipNames(v){ return [T.GR.chips[v],T.EN.chips[v]]; }
+function syncChips(){
+  document.querySelectorAll('.chips').forEach(g=>{ const list=items($(g.dataset.for).value).map(s=>s.toLowerCase());
+    g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', chipNames(c.dataset.v).some(n=>list.includes(n.toLowerCase())))); });
+}
+function toggleChip(c){
+  const inp=$(c.parentElement.dataset.for), names=chipNames(c.dataset.v).map(n=>n.toLowerCase());
+  let list=items(inp.value); const had=list.some(s=>names.includes(s.toLowerCase()));
+  list = had ? list.filter(s=>!names.includes(s.toLowerCase())) : list.concat(t().chips[c.dataset.v]);
+  inp.value=list.join(', '); syncChips(); save(); schedule();
+}
+function normPhone(p){
+  p=p.trim().replace(/[^\d+]/g,''); if(!p) return '';
+  if(p.startsWith('00')) p='+'+p.slice(2);
+  if(/^(69\d{8}|2\d{9})$/.test(p)) p='+30'+p;
+  return p;
+}
+const validPhone = p => /^\+?\d{7,15}$/.test(p);
+function data(){
+  const v=f=>$(f).value.trim();
+  return {name:v('name'),blood:v('blood'),allergies:v('allergies'),conditions:v('conditions'),meds:v('meds'),notes:v('notes'),
+    contacts: contactValues().map(c=>({name:c.name.trim(), phone:normPhone(c.phone)}))};
+}
+function validate(){
+  const d=data(); let err='', bad=null;
+  const phones=contactEls().map(fs=>fs.querySelector('.cphone'));
+  if(!d.contacts.some(c=>c.phone)){ err=t().needPhone; bad=phones[0]; }
+  else for(const el of phones){ const p=normPhone(el.value); if(p && !validPhone(p)){ err=t().badPhone; bad=el; break; } }
+  phones.forEach(el=>el.setAttribute('aria-invalid', el===bad));
+  msg(err,'err'); if(bad) bad.focus();
+  return !err;
+}
+function msg(s,cls){ const m=$('msg'); m.textContent=s||''; m.className=cls||''; }
+
+/* ---------- Compact, private QR payload: URL + #d= (fragment never sent to a server) ----------
+   Format: #d=u<base64url(JSON)>  or  #d=z<base64url(deflate-raw(JSON))>  (whichever is shorter)
+   JSON uses 1-letter keys and omits empty fields: n name, b blood, a allergies, c conditions, m meds, o notes,
+   1/p contact 1 name/phone, 2/q contact 2 name/phone. */
+function b64urlEncode(bytes){ let s=''; for(let i=0;i<bytes.length;i+=0x2000) s+=String.fromCharCode.apply(null, bytes.subarray(i,i+0x2000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function b64urlDecode(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; const bin=atob(s); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
+async function pipeBytes(bytes, stream){ const buf = await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer(); return new Uint8Array(buf); }
+function compact(d){
+  const o={};
+  if(d.name) o.n=d.name; if(d.blood) o.b=d.blood; if(d.allergies) o.a=d.allergies; if(d.conditions) o.c=d.conditions;
+  if(d.meds) o.m=d.meds; if(d.notes) o.o=d.notes;
+  const cs=d.contacts.filter(c=>c.name||c.phone).map(c=>[c.name, c.phone]);
+  if(cs.length) o.k=cs; // k: [[name, phone], ...] (key 'c' is already conditions)
+  return o;
+}
+async function buildPayload(d){
+  const bytes=new TextEncoder().encode(JSON.stringify(compact(d)));
+  let best='u'+b64urlEncode(bytes);
+  if(typeof CompressionStream!=='undefined'){
+    try{ const z='z'+b64urlEncode(await pipeBytes(bytes,new CompressionStream('deflate-raw'))); if(z.length<best.length) best=z; }catch(e){}
+  }
+  return APP_URL+'#d='+best;
+}
+async function decodePayload(hash){
+  const m=/^#d=([uz])([A-Za-z0-9\-_]+)$/.exec(hash||''); if(!m) throw new Error('format');
+  let bytes=b64urlDecode(m[2]);
+  if(m[1]==='z'){ if(typeof DecompressionStream==='undefined') throw new Error('nodeflate'); bytes=await pipeBytes(bytes,new DecompressionStream('deflate-raw')); }
+  const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(!o || typeof o!=='object' || Array.isArray(o)) throw new Error('data');
+  const s=k=>typeof o[k]==='string'?o[k].trim().slice(0,600):'';
+  const contacts=[];
+  const push=(name,phone)=>{ name=typeof name==='string'?name.trim().slice(0,120):''; phone=typeof phone==='string'?normPhone(phone.slice(0,40)):''; if(name||phone) contacts.push({name,phone}); };
+  const kc=Array.isArray(o.k)?o.k:(Array.isArray(o.c)?o.c:null); if(kc) kc.slice(0,MAX_CONTACTS).forEach(x=>{ if(Array.isArray(x)) push(x[0],x[1]); else if(x && typeof x==='object') push(x.name, x.phone); });
+  // earlier links: keys 1/p and 2/q (previous build), or c1/c2 (string "name phone" or {name, phone})
+  const legacy=(v)=>{ if(typeof v==='string'){ const m=/^(.*?)\s*(\+?[\d][\d\s().-]{5,}\d)\s*$/.exec(v.trim()); return m?[m[1],m[2]]:[v,'']; } if(v && typeof v==='object') return [v.name, v.phone]; return ['','']; };
+  if(!contacts.length){
+    push(o['1'], o.p); push(o['2'], o.q);
+    if(!contacts.length){ for(const k of ['c1','c2']){ const [n,p]=legacy(o[k]); push(n,p); } }
+  }
+  return {name:s('n'),blood:s('b'),allergies:s('a'),conditions:s('c'),meds:s('m'),notes:s('o'), contacts};
+}
+
+/* ---------- QR drawing: pure black on white, quiet zone 4 modules, integer pixel-aligned squares ---------- */
+let qrUrl = '', qrVersion = 0, payloadSeq = 0;
+function makeQR(text){ const q=qrcode(0,'M'); q.addData(text,'Byte'); q.make(); return q; }
+function drawQR(ctx, q, x, y, box){
+  const n=q.getModuleCount(), qz=4, total=n+qz*2;
+  const cell=Math.max(1, Math.floor(box/total)), size=cell*total;
+  const ox=Math.round(x+(box-size)/2), oy=Math.round(y+(box-size)/2);
+  ctx.save(); ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle='#ffffff'; ctx.fillRect(ox,oy,size,size);
+  ctx.fillStyle='#000000';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) ctx.fillRect(ox+(c+qz)*cell, oy+(r+qz)*cell, cell, cell);
+  ctx.restore();
+  return {size, cell, version:(n-17)/4};
+}
+async function refreshPayload(){
+  const seq=++payloadSeq;
+  const url=await buildPayload(data());
+  if(seq!==payloadSeq) return;
+  qrUrl=url; render();
+}
+function schedule(){ clearTimeout(timer); timer=setTimeout(refreshPayload,150); }
+
+function dims(){
+  const s=$('size').value;
+  if(s!=='auto'){ const [w,h]=s.split('x').map(Number); return [w,h]; }
+  const r=window.devicePixelRatio||1; let w=Math.round(screen.width*r), h=Math.round(screen.height*r);
+  if(w>h) [w,h]=[h,w];
+  if(w<600||h/w<1.3) return [1179,2556]; // desktop or odd screen: sensible phone default
+  return [w,h];
+}
+function wrap(ctx,text,maxW,maxLines){
+  const words=text.split(' '); const lines=[]; let cur='';
+  for(const w of words){ const tryL=cur?cur+' '+w:w; if(ctx.measureText(tryL).width<=maxW||!cur) cur=tryL; else { lines.push(cur); cur=w; } }
+  if(cur) lines.push(cur);
+  if(lines.length>maxLines){ lines.length=maxLines; let l=lines[maxLines-1]; while(l.length>1 && ctx.measureText(l+'…').width>maxW) l=l.slice(0,-1); lines[maxLines-1]=l+'…'; }
+  return lines;
+}
+function render(){
+  if(!qrUrl) return;
+  const d=data(), [W,H]=dims(), cv=$('cv'), ctx=cv.getContext('2d'), u=W/1080, w=t().w, F='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  cv.width=W; cv.height=H;
+  if(bgImg){ const s=Math.max(W/bgImg.width,H/bgImg.height); ctx.drawImage(bgImg,(W-bgImg.width*s)/2,(H-bgImg.height*s)/2,bgImg.width*s,bgImg.height*s); ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(0,0,W,H); }
+  else { ctx.fillStyle='#121212'; ctx.fillRect(0,0,W,H); }
+  // safe band: below clock/widgets (~36%) and above the bottom shortcuts (~10%)
+  const top=H*0.36, bottom=H*0.90, pad=60*u;
+  const panelX=pad*0.6, panelW=W-pad*1.2;
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  const tw=panelW-pad; const lines=[];
+  const add=(text,size,color,weight,max)=>{ ctx.font=`${weight} ${size}px ${F}`; wrap(ctx,text,tw,max).forEach(l=>lines.push({l,size,color,weight})); };
+  const q=t().q;
+  if(d.name) add(d.name,50*u,'#fff','700',1);
+  add(`${q.blood}: ${d.blood||w.unknown}`,44*u,'#fff','700',1);
+  add(`${q.allergies}: ${d.allergies||DASH}`,40*u,'#ffcdd2','700',2);
+  if(d.conditions) add(`${q.conditions}: ${d.conditions}`,36*u,'#fff','600',2);
+  if(d.meds) add(`${q.meds}: ${d.meds}`,34*u,'#ddd','600',1);
+  const withPhone=d.contacts.filter(c=>c.phone);
+  const shown=withPhone.length>3 ? withPhone.slice(0,2) : withPhone; // keep layout clean: max 3 contact lines
+  shown.forEach(c=>{ const size=(withPhone.length>2 ? 38 : 42)*u; const base=`☎ ${w.call}: ${c.phone}`; ctx.font=`800 ${size}px ${F}`;
+    const full=c.name ? `${base} (${c.name})` : base; add(ctx.measureText(full).width<=tw ? full : base, size,'#fff','800',1); }); // never cut a name mid-word: show phone only if it does not fit
+  if(withPhone.length>shown.length) add(`+${withPhone.length-shown.length} ${w.moreQR||t().moreQR}`,32*u,'#ddd','700',1);
+  const banner=78*u, gap=1.25;
+  const textH=lines.reduce((s,x)=>s+x.size*gap,0);
+  const avail=bottom-top-banner-pad*0.5-textH-pad*0.3-40*u-pad*0.4;
+  // large, prominent QR: as wide as the panel allows, limited by the free vertical space
+  let qr=Math.min(panelW-pad*0.6, avail);
+  qr=Math.max(qr, W*0.40);
+  const panelH=banner+pad*0.5+textH+pad*0.3+qr+40*u+pad*0.4;
+  const y0=Math.max(Math.min(top, bottom-panelH), H*0.30);
+  ctx.fillStyle='rgba(20,20,20,.88)'; rr(ctx,panelX,y0,panelW,panelH,28*u); ctx.fill();
+  ctx.save(); rr(ctx,panelX,y0,panelW,panelH,28*u); ctx.clip(); ctx.fillStyle='#d32f2f'; ctx.fillRect(panelX,y0,panelW,banner); ctx.restore();
+  ctx.fillStyle='#fff'; ctx.font=`800 ${40*u}px ${F}`; ctx.textAlign='center'; ctx.fillText('✚  '+w.banner,W/2,y0+banner*0.68);
+  ctx.textAlign='left'; let y=y0+banner+pad*0.5;
+  lines.forEach(x=>{ y+=x.size; ctx.font=`${x.weight} ${x.size}px ${F}`; ctx.fillStyle=x.color; ctx.fillText(x.l,panelX+pad/2,y); y+=x.size*(gap-1); });
+  y+=pad*0.3;
+  const qrc=makeQR(qrUrl);
+  qrVersion=(qrc.getModuleCount()-17)/4;
+  drawQR(ctx, qrc, (W-qr)/2, y, qr);
+  ctx.fillStyle='#ddd'; ctx.font=`600 ${28*u}px ${F}`; ctx.textAlign='center'; ctx.fillText(w.scan,W/2,y+qr+36*u);
+  $('dense').classList.toggle('show', qrVersion>=13);
+}
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h); }
+function blob(){ return new Promise(r=>$('cv').toBlob(r,'image/png')); }
+const FNAME='ice-emergency-wallpaper.png';
+async function download(){
+  if(!validate()) return; await refreshPayload();
+  const url=URL.createObjectURL(await blob()); const a=document.createElement('a'); a.href=url; a.download=FNAME; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000); msg(t().saved,'ok');
+}
+async function share(){
+  if(!validate()) return; await refreshPayload();
+  try{
+    const file=new File([await blob()],FNAME,{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'ICE'}); msg(''); return; }
+    await download(); msg(t().shareFail,'err');
+  }catch(e){ if(e.name==='AbortError') return; msg(e.message,'err'); }
+}
+
+/* ---------- A4 stickers: 6 per sheet (2 × 3) ---------- */
+async function buildSheet(){
+  await refreshPayload();
+  const d=data(), qrc=makeQR(qrUrl);
+  const n=qrc.getModuleCount(), cell=Math.max(4, Math.floor(1200/(n+8)));
+  const c=document.createElement('canvas'); c.width=c.height=cell*(n+8);
+  drawQR(c.getContext('2d'), qrc, 0, 0, c.width);
+  const src=c.toDataURL('image/png');
+  const sheet=$('sheet'); sheet.innerHTML='';
+  for(let i=0;i<6;i++){
+    const s=document.createElement('div'); s.className='sticker';
+    const head=document.createElement('div'); head.className='st-head'; head.textContent='✚ ICE · ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ / EMERGENCY';
+    const img=document.createElement('img'); img.className='st-qr'; img.src=src; img.alt='ICE QR';
+    const scan=document.createElement('div'); scan.className='st-scan'; scan.innerHTML='Σκάναρε για ιατρικά &amp; τηλέφωνα<br>Scan for medical info &amp; phones';
+    const badges=document.createElement('div'); badges.className='st-badges';
+    if(d.blood){ const b=document.createElement('div'); b.className='st-badge'; b.textContent=d.blood; badges.appendChild(b); }
+    const b2=document.createElement('div'); b2.className='st-badge b112'; b2.textContent='☎ 112'; badges.appendChild(b2);
+    s.append(head,img,scan,badges); sheet.appendChild(s);
+  }
+  await Promise.all([...sheet.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));
+}
+async function printStickers(){
+  if(!validate()) return;
+  await buildSheet();
+  window.print();
+}
+
+/* ---------- Emergency view ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function telHref(p){ return 'tel:'+p.replace(/[^\d+]/g,''); }
+function card(cls, label, value){ return value ? `<div class="card ${cls}"><div class="k">${label}</div><div class="v">${esc(value)}</div></div>` : ''; }
+function contactCard(c, idx){
+  if(!c.phone && !c.name) return '';
+  const label = `ΕΠΑΦΗ ΕΚΤΑΚΤΗΣ ΑΝΑΓΚΗΣ ${idx+1} · EMERGENCY CONTACT ${idx+1}`;
+  const who = [c.name, c.phone].filter(Boolean).join(' · ');
+  const btn = c.phone && validPhone(c.phone) ? `<a class="callbtn" href="${esc(telHref(c.phone))}">📞 Κάλεσε · Call ${esc(c.phone)}</a>` : '';
+  return `<div class="card contact"><div class="k">${label}</div><div class="v">${esc(who)}</div>${btn}</div>`;
+}
+async function showEmergency(){
+  document.body.classList.add('emergency');
+  document.title = 'ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ / EMERGENCY · ICE';
+  const el=$('emg');
+  let body='', d=null;
+  try{ d=await decodePayload(location.hash); }catch(e){}
+  if(d){
+    body = card('name','ΟΝΟΜΑ · NAME', d.name)
+      + card('blood','ΟΜΑΔΑ ΑΙΜΑΤΟΣ · BLOOD TYPE', d.blood)
+      + card('allergy','⚠ ΑΛΛΕΡΓΙΕΣ · ALLERGIES', d.allergies)
+      + card('cond','ΠΑΘΗΣΕΙΣ · CONDITIONS', d.conditions)
+      + card('meds','ΦΑΡΜΑΚΑ · MEDICATIONS', d.meds)
+      + card('notes','ΣΗΜΕΙΩΣΕΙΣ · NOTES', d.notes)
+      + d.contacts.map((c,i)=>contactCard(c,i)).join('');
+  } else {
+    body = `<div class="emg-err"><b>Δεν ήταν δυνατή η ανάγνωση των στοιχείων.</b><br>Could not read the emergency details. Δοκίμασε να σκανάρεις ξανά το QR. / Please scan the QR code again.</div>`;
+  }
+  el.innerHTML = `<div class="emg-head"><div class="big">✚ ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ</div><div class="big">EMERGENCY</div><div class="small">ICE · Ιατρικά στοιχεία / Medical info</div></div>
+  <div class="emg-body">
+    <a class="call112" href="tel:112">📞 Κάλεσε 112 · Call 112<span>Πρώτα κάλεσε βοήθεια / Call for help first</span></a>
+    ${body}
+    <p class="emg-note">🔒 Τα στοιχεία είναι μέσα στον σύνδεσμο και διαβάζονται μόνο σε αυτή τη συσκευή. Δεν αποθηκεύονται σε server.<br>Details are carried in the link itself and read only on this device. Nothing is stored on a server.</p>
+  </div>
+  <div class="emg-foot"><a href="${location.pathname}" id="makeOwn">Φτιάξε το δικό σου δωρεάν ICE QR · Oikos Labs</a></div>`;
+  window.scrollTo(0,0);
+}
+function route(){
+  if(location.hash.startsWith('#d=')){ showEmergency(); }
+  else if(document.body.classList.contains('emergency')){ location.reload(); }
+}
+window.addEventListener('hashchange', route);
+
+// events
+FIELDS.forEach(f=>$(f).addEventListener('input',()=>{ syncChips(); save(); schedule(); }));
+$('contacts').addEventListener('input',e=>{ if(e.target.classList.contains('cphone')) e.target.removeAttribute('aria-invalid'); save(); schedule(); });
+$('contacts').addEventListener('focusout',e=>{ if(e.target.classList && e.target.classList.contains('cphone')){ const p=normPhone(e.target.value); if(p){ e.target.value=p; save(); refreshPayload(); } } });
+$('addContact').addEventListener('click',addContact);
+$('size').addEventListener('change',()=>{ save(); render(); });
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>toggleChip(c)));
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+$('bg').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const img=new Image(); img.onload=()=>{bgImg=img;render();}; img.src=URL.createObjectURL(f); });
+$('dl').addEventListener('click',download); $('share').addEventListener('click',share);
+$('printBtn').addEventListener('click',printStickers);
+$('del').addEventListener('click',()=>{ if(!confirm(t().confirmDel)) return;
+  Object.keys(localStorage).filter(k=>k.startsWith('ice_')).forEach(k=>localStorage.removeItem(k));
+  FIELDS.forEach(f=>$(f).value=''); renderContacts(null); $('size').value='auto'; $('bg').value=''; bgImg=null; syncChips(); refreshPayload(); msg(t().deleted,'ok'); });
+if(navigator.canShare) $('share').hidden=false;
+load(); setLang(lang); refreshPayload();
+route();
+// service worker + update prompt
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js').then(reg=>{
+    const show=()=>{ $('upd').style.display='flex'; $('updBtn').onclick=()=>reg.waiting&&reg.waiting.postMessage('SKIP_WAITING'); };
+    if(reg.waiting && navigator.serviceWorker.controller) show();
+    reg.addEventListener('updatefound',()=>{ const nw=reg.installing; nw&&nw.addEventListener('statechange',()=>{ if(nw.state==='installed'&&navigator.serviceWorker.controller) show(); }); });
+  }).catch(()=>{});
+  const hadCtl=!!navigator.serviceWorker.controller; let r=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(r||!hadCtl) return; r=true; location.reload(); }); });
+}
+</script>
+
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "eb60aeccbb9b4c3ca00c6c303d46751a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
