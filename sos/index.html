@@ -108,6 +108,30 @@ body.emergency #emg{display:block;margin:0 auto}
 .emg-closed .en{color:#444;font-size:1rem}
 .emg-own{display:inline-block;margin-top:8px;background:none;border:1px solid #aaa;color:#444;font-size:.9rem;padding:9px 14px;border-radius:8px;text-decoration:none}
 
+/* ---------- Desktop: full-width layout (mobile < 900px unchanged) ---------- */
+.desk-grid,.desk-form,.desk-side{display:contents}
+@media (min-width:900px){
+  body:not(.emergency){padding:28px 32px}
+  body:not(.emergency) .container{max-width:100%;width:100%;padding:28px 36px 24px}
+  body:not(.emergency) h1{font-size:1.7rem}
+  body:not(.emergency) .sub{font-size:1rem;max-width:980px;margin-bottom:22px}
+  .desk-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.75fr);column-gap:40px;align-items:start;margin-bottom:6px}
+  .desk-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-content:start;min-width:0}
+  .desk-form>*{grid-column:1/-1;min-width:0}
+  .desk-form>.fg:has(>#name),.desk-form>.fg:has(>#blood){grid-column:auto}
+  .desk-side{display:block;min-width:0;position:sticky;top:20px;background:#181818;border:1px solid #2c2c2c;border-radius:12px;padding:18px 20px 20px}
+  .desk-side .btns{margin-top:0}
+  .desk-side canvas#cv{max-width:340px;margin-top:18px}
+  .desk-side details[style]{margin-top:18px!important}
+  body:not(.emergency) .note{max-width:1100px}
+}
+@media (min-width:1100px){
+  body:not(.emergency){padding:32px 36px}
+  .desk-grid{grid-template-columns:minmax(0,1.45fr) minmax(380px,.7fr);column-gap:48px}
+  .desk-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
+  .desk-side canvas#cv{max-width:380px}
+}
+
 /* ---------- A4 sticker sheet (print only) ---------- */
 #sheet{display:none}
 @media print{
@@ -139,17 +163,17 @@ body.emergency #emg{display:block;margin:0 auto}
   </header>
   <p class="sub" data-t="intro"></p>
 
+  <div class="desk-grid">
+  <div class="desk-form">
   <div class="fg"><label for="name" data-t="name"></label><input id="name" type="text" autocomplete="name"></div>
   <div class="fg"><label for="blood" data-t="blood"></label>
     <select id="blood"><option value="" data-t="unknown"></option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option><option>O+</option><option>O−</option></select></div>
   <div class="fg"><label for="allergies" data-t="allergies"></label><input id="allergies" type="text">
-    <div class="chips" data-for="allergies"><button type="button" class="chip" data-v="penicillin"></button></div></div>
+    <div class="chips" data-for="allergies"><button type="button" class="chip" data-v="penicillin"></button><button type="button" class="chip" data-v="aspirin"></button><button type="button" class="chip" data-v="nsaid"></button><button type="button" class="chip" data-v="sulfa"></button><button type="button" class="chip" data-v="cephalo"></button><button type="button" class="chip" data-v="iodine"></button><button type="button" class="chip" data-v="anesthetic"></button><button type="button" class="chip" data-v="latex"></button><button type="button" class="chip" data-v="nuts"></button><button type="button" class="chip" data-v="peanut"></button><button type="button" class="chip" data-v="shellfish"></button><button type="button" class="chip" data-v="milk"></button><button type="button" class="chip" data-v="gluten"></button><button type="button" class="chip" data-v="egg"></button><button type="button" class="chip" data-v="sting"></button><button type="button" class="chip" data-v="pollen"></button></div></div>
   <div class="fg"><label for="conditions" data-t="conditions"></label><input id="conditions" type="text">
-    <div class="chips" data-for="conditions">
-      <button type="button" class="chip" data-v="diabetes"></button><button type="button" class="chip" data-v="asthma"></button><button type="button" class="chip" data-v="epilepsy"></button><button type="button" class="chip" data-v="heart"></button><button type="button" class="chip" data-v="pacemaker"></button><button type="button" class="chip" data-v="pregnancy"></button><button type="button" class="chip" data-v="donor"></button>
-    </div></div>
+    <div class="chips" data-for="conditions"><button type="button" class="chip" data-v="diabetes"></button><button type="button" class="chip" data-v="diabetes2"></button><button type="button" class="chip" data-v="hyper"></button><button type="button" class="chip" data-v="asthma"></button><button type="button" class="chip" data-v="copd"></button><button type="button" class="chip" data-v="epilepsy"></button><button type="button" class="chip" data-v="heart"></button><button type="button" class="chip" data-v="afib"></button><button type="button" class="chip" data-v="pacemaker"></button><button type="button" class="chip" data-v="icd"></button><button type="button" class="chip" data-v="thyroid"></button><button type="button" class="chip" data-v="kidney"></button><button type="button" class="chip" data-v="stroke"></button><button type="button" class="chip" data-v="infarct"></button><button type="button" class="chip" data-v="thrombo"></button><button type="button" class="chip" data-v="aneurysm"></button><button type="button" class="chip" data-v="celiac"></button><button type="button" class="chip" data-v="pregnancy"></button><button type="button" class="chip" data-v="glaucoma"></button><button type="button" class="chip" data-v="autoimmune"></button><button type="button" class="chip" data-v="psych"></button><button type="button" class="chip" data-v="donor"></button></div></div>
   <div class="fg"><label for="meds" data-t="meds"></label><input id="meds" type="text">
-    <div class="chips" data-for="meds"><button type="button" class="chip" data-v="anticoag"></button></div></div>
+    <div class="chips" data-for="meds"><button type="button" class="chip" data-v="insulin"></button><button type="button" class="chip" data-v="metformin"></button><button type="button" class="chip" data-v="anticoag"></button><button type="button" class="chip" data-v="antihyp"></button><button type="button" class="chip" data-v="beta"></button><button type="button" class="chip" data-v="statin"></button><button type="button" class="chip" data-v="diuretic"></button><button type="button" class="chip" data-v="nitro"></button><button type="button" class="chip" data-v="inhaler"></button><button type="button" class="chip" data-v="epipen"></button><button type="button" class="chip" data-v="antiepi"></button><button type="button" class="chip" data-v="thyroxine"></button><button type="button" class="chip" data-v="cortisone"></button><button type="button" class="chip" data-v="immuno"></button><button type="button" class="chip" data-v="antidep"></button></div></div>
   <div class="fg"><label for="notes" data-t="notes"></label><textarea id="notes"></textarea></div>
 
   <div id="contacts"></div>
@@ -161,6 +185,9 @@ body.emergency #emg{display:block;margin:0 auto}
     <div class="fg"><label for="bg" data-t="bg"></label><input id="bg" type="file" accept="image/*"></div>
   </details>
 
+  </div>
+
+  <div class="desk-side">
   <div class="btns"><button type="button" class="btn" id="dl" data-t="download"></button><button type="button" class="btn sec" id="share" data-t="share" hidden></button></div>
   <button type="button" class="btn print" id="printBtn" data-t="print"></button>
   <div id="msg" role="alert" aria-live="assertive"></div>
@@ -169,6 +196,9 @@ body.emergency #emg{display:block;margin:0 auto}
 
   <details style="margin-top:16px"><summary data-t="howto"></summary><div class="guide" data-t="guide" data-html></div></details>
   <details style="margin-top:0"><summary data-t="stickersHow"></summary><div class="guide" data-t="stickersGuide" data-html></div></details>
+
+  </div>
+  </div>
 
   <p class="note" data-t="call112"></p>
   <p class="note" data-t="disclaimer"></p>
@@ -206,7 +236,7 @@ const T = {
   shareFail:'Η κοινοποίηση δεν είναι διαθέσιμη, έγινε λήψη της εικόνας.',saved:'Η εικόνα αποθηκεύτηκε.',newver:'Υπάρχει νέα έκδοση.',reload:'Ανανέωση',
   dense:'⚠️ Σύντομα κείμενα = πιο εύκολο σκανάρισμα. Τα μεγάλα κείμενα κάνουν το QR πιο πυκνό και πιο δύσκολο να διαβαστεί από μακριά.',
   canvasLabel:'Προεπισκόπηση ταπετσαρίας έκτακτης ανάγκης',
-  chips:{penicillin:'Πενικιλίνη',diabetes:'Διαβήτης Τ1',asthma:'Άσθμα',epilepsy:'Επιληψία',heart:'Καρδιοπάθεια',pacemaker:'Βηματοδότης',pregnancy:'Εγκυμοσύνη',donor:'Δωρητής οργάνων',anticoag:'Αντιπηκτικά'},
+  chips:{penicillin:'Πενικιλίνη',aspirin:'Ασπιρίνη',nsaid:'Ιβουπροφαίνη / ΜΣΑΦ',sulfa:'Σουλφοναμίδες',cephalo:'Κεφαλοσπορίνες',iodine:'Ιώδιο / Σκιαγραφικό',anesthetic:'Αναισθητικά',latex:'Λάτεξ',nuts:'Ξηροί καρποί',peanut:'Φιστίκια',shellfish:'Οστρακοειδή',milk:'Γάλα / Λακτόζη',gluten:'Γλουτένη',egg:'Αυγό',sting:'Τσίμπημα μέλισσας / σφήκας',pollen:'Γύρη',diabetes:'Διαβήτης Τ1',diabetes2:'Διαβήτης Τ2',hyper:'Υπέρταση',asthma:'Άσθμα',copd:'ΧΑΠ',epilepsy:'Επιληψία',heart:'Καρδιοπάθεια',afib:'Κολπική μαρμαρυγή',pacemaker:'Βηματοδότης',icd:'Απινιδωτής',thyroid:'Θυρεοειδής',kidney:'Νεφρική ανεπάρκεια',stroke:'Εγκεφαλικό (ιστορικό)',infarct:'Έμφραγμα (ιστορικό)',thrombo:'Θρομβοφιλία',aneurysm:'Ανεύρυσμα',celiac:'Κοιλιοκάκη',pregnancy:'Εγκυμοσύνη',glaucoma:'Γλαύκωμα',autoimmune:'Αυτοάνοσο',psych:'Ψυχιατρική αγωγή',donor:'Δωρητής οργάνων',insulin:'Ινσουλίνη',metformin:'Μετφορμίνη',anticoag:'Αντιπηκτικά',antihyp:'Αντιυπερτασικά',beta:'Β-αναστολείς',statin:'Στατίνες',diuretic:'Διουρητικά',nitro:'Νιτρογλυκερίνη',inhaler:'Εισπνεόμενο',epipen:'Αδρεναλίνη (EpiPen)',antiepi:'Αντιεπιληπτικά',thyroxine:'Θυροξίνη (T4)',cortisone:'Κορτιζόνη',immuno:'Ανοσοκατασταλτικά',antidep:'Αντικαταθλιπτικά'},
   q:{blood:'Ομάδα αίματος',allergies:'Αλλεργίες',conditions:'Παθήσεις',meds:'Φάρμακα'},
   w:{banner:'ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ - SOS',call:'ΚΛΗΣΗ',scan:'Σκάναρε με την κάμερα · Scan',unknown:'Άγνωστο'}},
  EN:{title:'SOS – Emergency',intro:'Create a lock-screen wallpaper or A4 stickers with your key medical info and a QR code, so a first responder can see it without unlocking your phone. The QR opens on iPhone and Android.',
@@ -225,7 +255,7 @@ const T = {
   shareFail:'Sharing is not available, the image was downloaded instead.',saved:'Image saved.',newver:'A new version is available.',reload:'Reload',
   dense:'⚠️ Short text = easier scanning. Long text makes the QR denser and harder to read from a distance.',
   canvasLabel:'Emergency wallpaper preview',
-  chips:{penicillin:'Penicillin',diabetes:'Type 1 diabetes',asthma:'Asthma',epilepsy:'Epilepsy',heart:'Heart disease',pacemaker:'Pacemaker',pregnancy:'Pregnancy',donor:'Organ donor',anticoag:'Anticoagulants'},
+  chips:{penicillin:'Penicillin',aspirin:'Aspirin',nsaid:'Ibuprofen / NSAIDs',sulfa:'Sulfonamides',cephalo:'Cephalosporins',iodine:'Iodine / Contrast dye',anesthetic:'Anesthetics',latex:'Latex',nuts:'Tree nuts',peanut:'Peanuts',shellfish:'Shellfish',milk:'Milk / Lactose',gluten:'Gluten',egg:'Egg',sting:'Bee / wasp sting',pollen:'Pollen',diabetes:'Type 1 diabetes',diabetes2:'Type 2 diabetes',hyper:'Hypertension',asthma:'Asthma',copd:'COPD',epilepsy:'Epilepsy',heart:'Heart disease',afib:'Atrial fibrillation',pacemaker:'Pacemaker',icd:'ICD defibrillator',thyroid:'Thyroid disorder',kidney:'Kidney failure',stroke:'Stroke (history)',infarct:'Heart attack (history)',thrombo:'Thrombophilia',aneurysm:'Aneurysm',celiac:'Celiac disease',pregnancy:'Pregnancy',glaucoma:'Glaucoma',autoimmune:'Autoimmune disease',psych:'Psychiatric medication',donor:'Organ donor',insulin:'Insulin',metformin:'Metformin',anticoag:'Anticoagulants',antihyp:'Blood pressure medication',beta:'Beta blockers',statin:'Statins',diuretic:'Diuretics',nitro:'Nitroglycerin',inhaler:'Inhaler',epipen:'Adrenaline (EpiPen)',antiepi:'Antiepileptics',thyroxine:'Thyroxine (T4)',cortisone:'Cortisone',immuno:'Immunosuppressants',antidep:'Antidepressants'},
   q:{blood:'Blood type',allergies:'Allergies',conditions:'Conditions',meds:'Medications'},
   w:{banner:'EMERGENCY - SOS',call:'CALL',scan:'Scan with camera · Σκάναρε',unknown:'Unknown'}}
 };
