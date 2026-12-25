@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SOS QR / Κάρτα Έκτακτης Ανάγκης (ICE) — Oikos Labs</title>
+<title>SOS QR / Κάρτα Έκτακτης Ανάγκης — Oikos Labs</title>
 <meta name="description" content="Δωρεάν SOS QR: φτιάξε κάρτα έκτακτης ανάγκης (ICE) ως φόντο οθόνης κλειδώματος ή αυτοκόλλητα Α4 με ομάδα αίματος, αλλεργίες, τηλέφωνα έκτακτης ανάγκης και QR που ανοίγει σε iPhone και Android. 100% ιδιωτικό, χωρίς server.">
 <link rel="canonical" href="https://oikoslabs.github.io/sos/">
-<meta property="og:title" content="SOS QR / Κάρτα Έκτακτης Ανάγκης (ICE) — Oikos Labs">
+<meta property="og:title" content="SOS QR / Κάρτα Έκτακτης Ανάγκης — Oikos Labs">
 <meta property="og:description" content="Δωρεάν SOS QR: κάρτα έκτακτης ανάγκης (ICE) για την οθόνη κλειδώματος και αυτοκόλλητα Α4, με QR που ανοίγει σε iPhone και Android. Τα στοιχεία μένουν μόνο στη συσκευή σου.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oikoslabs.github.io/sos/">
 <meta property="og:site_name" content="Oikos Labs">
 <meta property="og:locale" content="el_GR">
 <meta property="og:image" content="https://oikoslabs.github.io/sos/icon-512.png">
-<meta name="twitter:title" content="SOS QR / Κάρτα Έκτακτης Ανάγκης (ICE) — Oikos Labs">
+<meta name="twitter:title" content="SOS QR / Κάρτα Έκτακτης Ανάγκης — Oikos Labs">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
@@ -104,7 +104,7 @@ body.emergency #emg{display:block;margin:0 auto}
   #sheet{width:210mm;height:296mm;padding:8mm 9mm;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:0;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sticker{border:0.3mm dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;padding-bottom:2mm;background:#fff;color:#000;break-inside:avoid;page-break-inside:avoid}
-  .st-head{width:100%;background:#c62828;color:#fff;text-align:center;font-weight:900;font-size:12.5pt;padding:2.6mm 1mm;letter-spacing:.2px}
+  .st-head{width:100%;background:#c62828;color:#fff;text-align:center;font-weight:900;font-size:12pt;line-height:1.2;padding:1.8mm 1mm;letter-spacing:.2px}
   .st-qr{width:54mm;height:54mm;margin:2.5mm 0 1.5mm;image-rendering:pixelated;image-rendering:crisp-edges}
   .st-scan{font-size:9.5pt;font-weight:700;text-align:center;line-height:1.25;padding:0 2mm}
   .st-badges{display:flex;gap:3mm;margin-top:2mm;align-items:center}
@@ -116,7 +116,7 @@ body.emergency #emg{display:block;margin:0 auto}
 <body>
 <main class="container" id="editor">
   <header>
-    <h1 data-t="title">ICE – Έκτακτη ανάγκη</h1>
+    <h1 data-t="title">SOS – Έκτακτη ανάγκη</h1>
     <div class="lang" role="group" aria-label="Γλώσσα / Language">
       <button type="button" data-lang="GR" aria-pressed="true">ΕΛ</button>
       <button type="button" data-lang="EN" aria-pressed="false">EN</button>
@@ -170,7 +170,7 @@ body.emergency #emg{display:block;margin:0 auto}
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 const APP_URL = 'https://oikoslabs.github.io/sos/';
 const T = {
- GR:{title:'ICE – Έκτακτη ανάγκη',intro:'Φτιάξε ταπετσαρία για την οθόνη κλειδώματος ή αυτοκόλλητα Α4 με τα βασικά ιατρικά σου στοιχεία και QR, ώστε να τα βλέπει ένας διασώστης χωρίς να ξεκλειδώσει το κινητό. Το QR ανοίγει σε iPhone και Android.',
+ GR:{title:'SOS – Έκτακτη ανάγκη',intro:'Φτιάξε ταπετσαρία για την οθόνη κλειδώματος ή αυτοκόλλητα Α4 με τα βασικά ιατρικά σου στοιχεία και QR, ώστε να τα βλέπει ένας διασώστης χωρίς να ξεκλειδώσει το κινητό. Το QR ανοίγει σε iPhone και Android.',
   name:'Όνομα ή αρχικά',blood:'Ομάδα αίματος',unknown:'Άγνωστο',allergies:'Αλλεργίες',conditions:'Παθήσεις',meds:'Φάρμακα',notes:'Σημειώσεις (προαιρετικά)',c1:'Επαφή έκτακτης ανάγκης',c2:'Δεύτερη επαφή (προαιρετικά)',cname:'Όνομα',cphone:'Τηλέφωνο',
   appearance:'Μέγεθος & φόντο',size:'Μέγεθος οθόνης',auto:'Αυτόματο (αυτό το κινητό)',bg:'Εικόνα φόντου (προαιρετικά)',download:'ΛΗΨΗ ΤΑΠΕΤΣΑΡΙΑΣ',share:'ΚΟΙΝΟΠΟΙΗΣΗ',
   print:'Εκτύπωση αυτοκόλλητων Α4 (κράνος · ποδήλατο · τσάντα)',
@@ -188,8 +188,8 @@ const T = {
   canvasLabel:'Προεπισκόπηση ταπετσαρίας έκτακτης ανάγκης',
   chips:{penicillin:'Πενικιλίνη',diabetes:'Διαβήτης Τ1',asthma:'Άσθμα',epilepsy:'Επιληψία',heart:'Καρδιοπάθεια',pacemaker:'Βηματοδότης',pregnancy:'Εγκυμοσύνη',donor:'Δωρητής οργάνων',anticoag:'Αντιπηκτικά'},
   q:{blood:'Ομάδα αίματος',allergies:'Αλλεργίες',conditions:'Παθήσεις',meds:'Φάρμακα'},
-  w:{banner:'ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ · ICE',call:'ΚΛΗΣΗ',scan:'Σκάναρε με την κάμερα · Scan',unknown:'Άγνωστο'}},
- EN:{title:'ICE – Emergency',intro:'Create a lock-screen wallpaper or A4 stickers with your key medical info and a QR code, so a first responder can see it without unlocking your phone. The QR opens on iPhone and Android.',
+  w:{banner:'ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ - SOS',call:'ΚΛΗΣΗ',scan:'Σκάναρε με την κάμερα · Scan',unknown:'Άγνωστο'}},
+ EN:{title:'SOS – Emergency',intro:'Create a lock-screen wallpaper or A4 stickers with your key medical info and a QR code, so a first responder can see it without unlocking your phone. The QR opens on iPhone and Android.',
   name:'Name or initials',blood:'Blood type',unknown:'Unknown',allergies:'Allergies',conditions:'Conditions',meds:'Medications',notes:'Notes (optional)',c1:'Emergency contact',c2:'Second contact (optional)',cname:'Name',cphone:'Phone',
   appearance:'Size & background',size:'Screen size',auto:'Auto (this phone)',bg:'Background image (optional)',download:'DOWNLOAD WALLPAPER',share:'SHARE',
   print:'Print A4 stickers (helmet · bike · bag)',
@@ -207,7 +207,7 @@ const T = {
   canvasLabel:'Emergency wallpaper preview',
   chips:{penicillin:'Penicillin',diabetes:'Type 1 diabetes',asthma:'Asthma',epilepsy:'Epilepsy',heart:'Heart disease',pacemaker:'Pacemaker',pregnancy:'Pregnancy',donor:'Organ donor',anticoag:'Anticoagulants'},
   q:{blood:'Blood type',allergies:'Allergies',conditions:'Conditions',meds:'Medications'},
-  w:{banner:'EMERGENCY · ICE',call:'CALL',scan:'Scan with camera · Σκάναρε',unknown:'Unknown'}}
+  w:{banner:'EMERGENCY - SOS',call:'CALL',scan:'Scan with camera · Σκάναρε',unknown:'Unknown'}}
 };
 const $ = id => document.getElementById(id);
 const FIELDS = ['name','blood','allergies','conditions','meds','notes','size'];
@@ -450,7 +450,7 @@ async function share(){
   if(!validate()) return; await refreshPayload();
   try{
     const file=new File([await blob()],FNAME,{type:'image/png'});
-    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'ICE'}); msg(''); return; }
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'SOS QR'}); msg(''); return; }
     await download(); msg(t().shareFail,'err');
   }catch(e){ if(e.name==='AbortError') return; msg(e.message,'err'); }
 }
@@ -466,8 +466,8 @@ async function buildSheet(){
   const sheet=$('sheet'); sheet.innerHTML='';
   for(let i=0;i<6;i++){
     const s=document.createElement('div'); s.className='sticker';
-    const head=document.createElement('div'); head.className='st-head'; head.textContent='✚ ICE · ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ / EMERGENCY';
-    const img=document.createElement('img'); img.className='st-qr'; img.src=src; img.alt='ICE QR';
+    const head=document.createElement('div'); head.className='st-head'; head.innerHTML='✚ ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ - SOS<br>EMERGENCY - SOS';
+    const img=document.createElement('img'); img.className='st-qr'; img.src=src; img.alt='SOS QR';
     const scan=document.createElement('div'); scan.className='st-scan'; scan.innerHTML='Σκάναρε για ιατρικά &amp; τηλέφωνα<br>Scan for medical info &amp; phones';
     const badges=document.createElement('div'); badges.className='st-badges';
     if(d.blood){ const b=document.createElement('div'); b.className='st-badge'; b.textContent=d.blood; badges.appendChild(b); }
@@ -495,7 +495,7 @@ function contactCard(c, idx){
 }
 async function showEmergency(){
   document.body.classList.add('emergency');
-  document.title = 'ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ / EMERGENCY · ICE';
+  document.title = 'ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ - SOS / EMERGENCY - SOS';
   const el=$('emg');
   let body='', d=null;
   try{ d=await decodePayload(location.hash); }catch(e){}
@@ -510,13 +510,13 @@ async function showEmergency(){
   } else {
     body = `<div class="emg-err"><b>Δεν ήταν δυνατή η ανάγνωση των στοιχείων.</b><br>Could not read the emergency details. Δοκίμασε να σκανάρεις ξανά το QR. / Please scan the QR code again.</div>`;
   }
-  el.innerHTML = `<div class="emg-head"><div class="big">✚ ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ</div><div class="big">EMERGENCY</div><div class="small">ICE · Ιατρικά στοιχεία / Medical info</div></div>
+  el.innerHTML = `<div class="emg-head"><div class="big">✚ ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ</div><div class="big">EMERGENCY</div><div class="small">SOS · Ιατρικά στοιχεία / Medical info</div></div>
   <div class="emg-body">
     <a class="call112" href="tel:112">📞 Κάλεσε 112 · Call 112<span>Πρώτα κάλεσε βοήθεια / Call for help first</span></a>
     ${body}
     <p class="emg-note">🔒 Τα στοιχεία είναι μέσα στον σύνδεσμο και διαβάζονται μόνο σε αυτή τη συσκευή. Δεν αποθηκεύονται σε server.<br>Details are carried in the link itself and read only on this device. Nothing is stored on a server.</p>
   </div>
-  <div class="emg-foot"><a href="${location.pathname}" id="makeOwn">Φτιάξε το δικό σου δωρεάν ICE QR · Oikos Labs</a></div>`;
+  <div class="emg-foot"><a href="${location.pathname}" id="makeOwn">Φτιάξε το δικό σου δωρεάν SOS QR · Oikos Labs</a></div>`;
   window.scrollTo(0,0);
 }
 function route(){
