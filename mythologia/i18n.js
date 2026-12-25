@@ -106,6 +106,21 @@
       inTree: "Στο γενεαλογικό δέντρο",
       // Tree
       treeTabAria: "Επιλογή δέντρου",
+      treeModeFocus: "Εστίαση",
+      treeModeGens: "Ανά γενιά",
+      treeModeAria: "Τρόπος προβολής δέντρου",
+      treeParents: "Γονείς",
+      treeAltTradition: "Άλλη παράδοση",
+      treeSpouses: "Σύζυγοι / Σύντροφοι",
+      treeSiblings: "Αδέλφια",
+      treeChildren: "Παιδιά",
+      treeOpenEntry: "Άνοιγμα καρτέλας ›",
+      treeBack: "← Πίσω",
+      treeJumpPh: "Βρες πρόσωπο…",
+      treeJumpAria: "Μετάβαση σε πρόσωπο",
+      treeNoParents: "Δεν αναφέρονται γονείς",
+      treeNoChildren: "Δεν αναφέρονται παιδιά",
+      treeNoResults: "Κανένα αποτέλεσμα",
       treeLineParent: "γονέας → παιδί",
       treeLineAlt: "κατά άλλη παράδοση",
       treeLineSpouse: "σύζυγοι / σύντροφοι",
@@ -415,6 +430,21 @@
       inTree: "In the family tree",
       // Tree
       treeTabAria: "Select family tree",
+      treeModeFocus: "Focus",
+      treeModeGens: "By Generation",
+      treeModeAria: "Family tree view mode",
+      treeParents: "Parents",
+      treeAltTradition: "Alternative tradition",
+      treeSpouses: "Spouses / Partners",
+      treeSiblings: "Siblings",
+      treeChildren: "Children",
+      treeOpenEntry: "Open entry ›",
+      treeBack: "← Back",
+      treeJumpPh: "Find a person…",
+      treeJumpAria: "Jump to a person",
+      treeNoParents: "No parents recorded",
+      treeNoChildren: "No children recorded",
+      treeNoResults: "No results",
       treeLineParent: "parent → child",
       treeLineAlt: "alternate tradition",
       treeLineSpouse: "spouses / consorts",
@@ -893,17 +923,6 @@
     if (cr) cr.setAttribute("aria-label", t("crumbsAria"));
     const tv = document.getElementById("tree-views");
     if (tv) tv.setAttribute("aria-label", t("treeTabAria"));
-    const legs = document.querySelectorAll("#view-tree .line-legend");
-    const lKeys = ["treeLineParent", "treeLineAlt", "treeLineSpouse"];
-    legs.forEach((sp, i) => {
-      if (lKeys[i] && sp.lastChild && sp.lastChild.nodeType === 3) sp.lastChild.nodeValue = t(lKeys[i]);
-    });
-    const zo = document.getElementById("zoom-out"), zr = document.getElementById("zoom-reset"), zi = document.getElementById("zoom-in");
-    if (zo) zo.setAttribute("aria-label", t("zoomOut"));
-    if (zr) zr.setAttribute("aria-label", t("zoomReset"));
-    if (zi) zi.setAttribute("aria-label", t("zoomIn"));
-    const tf = document.getElementById("tree-full");
-    if (tf) tf.textContent = t("treeFull");
     const ft = document.querySelector("footer");
     if (ft) {
       const kHref = cur === "en" ? "/mythologia/en/k/" : "/mythologia/k/";

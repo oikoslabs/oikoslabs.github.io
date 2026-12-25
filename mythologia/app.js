@@ -191,7 +191,7 @@
   function treePage(vid,focus){
     const v=TREE_VIEWS.find(x=>x.id===vid);
     setCrumbs([[T("home"),"#/"],[T("treeCrumb"),v?"#/tree":null],...(v?[[v.title]]:[])]);
-    show("tree");Tree.show(vid);if(focus)setTimeout(()=>Tree.focus(focus,vid),50);
+    show("tree");Tree.open(vid,focus);
   }
 
   function cleanHash(){
@@ -239,6 +239,6 @@
   search.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>{const q=search.value.trim();
     if(!q)return;const h="#/s/"+encodeURIComponent(q);if(location.hash.startsWith("#/s/"))location.replace(h);else location.hash=h;},250)});
   search.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&search.value.trim()){clearTimeout(tm);go("#/s/"+encodeURIComponent(search.value.trim()))}});
-  const start=()=>{Tree.init(id=>go("#/e/"+id));registerSW();window.addEventListener("hashchange",route);route()};
+  const start=()=>{Tree.init();registerSW();window.addEventListener("hashchange",route);route()};
   if(typeof Lang!=="undefined")Lang.init(start);else start();
 })();

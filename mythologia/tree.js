@@ -1,19 +1,10 @@
-// Διαδραστικό γενεαλογικό δέντρο σε SVG, με επιλογή ανάμεσα σε πολλά δέντρα (TREE_VIEWS).
+// Γενεαλογικό δέντρο: «Εστίαση» σε πρόσωπο (γονείς · πρόσωπο · παιδιά) και «Ανά γενιά», με επιλογή οικογένειας (TREE_VIEWS).
 (function () {
-  const NS = "http://www.w3.org/2000/svg";
-  const NW = 104, NH = 40, GX = 14, RH = 120, PAD = 40;
   const COLORS = { primordial: "#5b3f8c", titans: "#8a5a2b", gods: "#0d5eaf", minor: "#2f7d6d", heroes: "#a23b3b", monsters: "#3d6b3a" };
+  const ANCHORS = { gods: "zeus", perseids: "perseus", atreids: "atreus", thebans: "oedipus", cretans: "minos", monsters: "typhon" };
   const T = (k, ...a) => typeof t === "function" ? t(k, ...a) : k;
-  const state = {};            // id προβολής -> {svg, nodes, nodeEl, edgeEls, w, h}
-  let wrap, scale = 1, current = null, onOpen = () => {};
-
-  function svgEl(tag, attrs, parent) {
-    const e = document.createElementNS(NS, tag);
-    for (const k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
   const viewById = id => TREE_VIEWS.find(v => v.id === id);
+  const publicViews = () => TREE_VIEWS.filter(v => !v.hidden);
   function members(v) {
     if (v.cats) return ENTRIES.filter(e => v.cats.includes(e.cat));
     return v.ids.map(id => BYID[id]).filter(Boolean);
@@ -36,152 +27,133 @@
     nodes.forEach(n => gen(n.id));
     return memo;
   }
+  const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ς/g, "σ");
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const color = n => COLORS[n.cat] || "#555";
 
-  function layout(v, nodes) {
-    const G = localGens(v, nodes), ids = new Set(nodes.map(n => n.id));
-    const maxGen = Math.max(...Object.values(G));
-    const rows = [];
-    for (let g = 0; g <= maxGen; g++) rows.push(nodes.filter(n => G[n.id] === g));
-    const X = {};
-    const widest = Math.max(...rows.map(r => r.length));
-    const total = widest * (NW + GX);
-    rows.forEach(r => r.forEach((n, i) => { X[n.id] = (i + 0.5) * total / r.length; }));
-    for (let pass = 0; pass < 6; pass++) {
-      for (let g = 0; g < rows.length; g++) {
-        const r = rows[g];
-        if (!r.length) continue;
-        r.forEach(n => {
-          const refs = n.parents.filter(p => ids.has(p) && X[p] !== undefined && G[p] < g).map(p => X[p]);
-          n._t = refs.length ? refs.reduce((a, b) => a + b, 0) / refs.length : null;
-        });
-        // όσοι δεν έχουν γονείς στο δέντρο μένουν δίπλα στον/στη σύζυγο
-        r.forEach(n => {
-          if (n._t !== null) return;
-          const sp = n.spouses.map(s => BYID[s]).find(s => s && ids.has(s.id) && G[s.id] === g && s._t !== null && s._t !== undefined);
-          n._t = sp ? sp._t + NW / 2 + GX : X[n.id];
-        });
-        r.sort((a, b) => a._t - b._t);
-        let prev = -Infinity;
-        r.forEach(n => { const x = Math.max(n._t, prev + NW + GX); X[n.id] = x; prev = x; });
-        const shift = r.reduce((a, n) => a + (n._t - X[n.id]), 0) / r.length;
-        r.forEach(n => { X[n.id] += shift; });
-      }
+  let wrap, current = null, focusId = null, mode = "focus", stack = [], langRefresh = false;
+  let ui = {};
+
+  function viewsOf(id) { return publicViews().filter(v => members(v).some(n => n.id === id)); }
+  function anchorFor(v) {
+    const a = ANCHORS[v.id];
+    if (a && BYID[a] && members(v).some(n => n.id === a)) return a;
+    const m = members(v);
+    return m.length ? m[0].id : null;
+  }
+  function syncUrl() {
+    if (!current || !focusId) return;
+    const h = "#/tree/" + current + "/" + focusId;
+    if (location.hash !== h) { try { history.replaceState(history.state, "", h); } catch (e) {} }
+  }
+
+  // ---------- μικρά στοιχεία ----------
+  function pill(n, cls) {
+    const b = el("button", "fp " + (cls || ""));
+    b.type = "button"; b.dataset.id = n.id; b.style.setProperty("--c", color(n));
+    if (n.icon) b.appendChild(el("span", "fp-ic", n.icon));
+    b.appendChild(el("span", "fp-nm", n.name));
+    b.title = n.name;
+    b.onclick = () => goTo(n.id);
+    return b;
+  }
+  function pillRow(ids, cls) {
+    const row = el("div", "fp-row");
+    ids.map(i => BYID[i]).filter(Boolean).forEach(n => row.appendChild(pill(n, cls)));
+    return row;
+  }
+  function tier(label, content, cls) {
+    const s = el("section", "ft " + (cls || ""));
+    s.appendChild(el("h3", "ft-label", label));
+    s.appendChild(content);
+    return s;
+  }
+  function connector() { return el("div", "ft-link"); }
+
+  // ---------- Εστίαση ----------
+  function renderFocus() {
+    const n = BYID[focusId];
+    const box = el("div", "focus");
+    if (!n) { box.appendChild(el("p", "hint", T("treeNoResults"))); return box; }
+
+    // Γονείς
+    const parents = (n.parents || []).filter(p => BYID[p]);
+    const alt = (n.altParents || []).filter(p => BYID[p] && !parents.includes(p));
+    const pWrap = el("div", "ft-parents");
+    if (parents.length) pWrap.appendChild(pillRow(parents));
+    if (alt.length) {
+      const a = el("div", "ft-alt");
+      a.appendChild(el("span", "ft-alt-label", T("treeAltTradition") + ":"));
+      a.appendChild(pillRow(alt, "alt"));
+      pWrap.appendChild(a);
     }
-    const minX = Math.min(...nodes.map(n => X[n.id]));
-    const pos = {};
-    nodes.forEach(n => { pos[n.id] = { x: X[n.id] - minX + PAD + NW / 2, y: PAD + G[n.id] * RH }; });
-    const w = Math.max(...nodes.map(n => pos[n.id].x)) + NW / 2 + PAD;
-    const h = (maxGen + 1) * RH + PAD;
-    return { w, h, pos, ids };
+    if (n.familyNote) pWrap.appendChild(el("p", "ft-note", n.familyNote));
+    if (!parents.length && !alt.length && !n.familyNote) pWrap.appendChild(el("p", "ft-empty", T("treeNoParents")));
+    box.appendChild(tier(T("treeParents"), pWrap, "ft-top"));
+    box.appendChild(connector());
+
+    // Κεντρική κάρτα
+    const card = el("article", "fc");
+    card.style.setProperty("--c", color(n));
+    card.dataset.id = n.id;
+    const head = el("div", "fc-head");
+    if (stack.length) {
+      const back = el("button", "fc-back", T("treeBack")); back.type = "button"; back.onclick = goBack;
+      head.appendChild(back);
+    }
+    head.appendChild(el("span", "fc-cat", CATEGORIES[n.cat] || ""));
+    card.appendChild(head);
+    const title = el("div", "fc-title");
+    if (n.icon) title.appendChild(el("span", "fc-icon", n.icon));
+    const tt = el("div", "fc-tt");
+    tt.append(el("h2", "fc-name", n.name), el("p", "fc-tag", n.tag || ""));
+    title.appendChild(tt);
+    card.appendChild(title);
+    const open = el("a", "fc-open", T("treeOpenEntry")); open.href = "#/e/" + n.id;
+    card.appendChild(open);
+
+    const spouses = (n.spouses || []).filter(s => BYID[s]);
+    if (spouses.length || n.spouseNote) {
+      const r = el("div", "fc-rel");
+      r.appendChild(el("h4", null, T("treeSpouses")));
+      if (spouses.length) r.appendChild(pillRow(spouses, "spouse"));
+      if (n.spouseNote) r.appendChild(el("p", "ft-note", n.spouseNote));
+      card.appendChild(r);
+    }
+    const sibs = (n.siblings || []).filter(s => BYID[s]);
+    if (sibs.length || n.siblingsNote) {
+      const r = el("div", "fc-rel");
+      r.appendChild(el("h4", null, T("treeSiblings")));
+      if (sibs.length) r.appendChild(pillRow(sibs));
+      if (n.siblingsNote) r.appendChild(el("p", "ft-note", n.siblingsNote));
+      card.appendChild(r);
+    }
+    box.appendChild(card);
+
+    // Παιδιά
+    const kids = (n.children || []).filter(c => BYID[c]);
+    box.appendChild(connector());
+    const kWrap = el("div");
+    if (kids.length) { const row = pillRow(kids); row.classList.add("fp-kids"); kWrap.appendChild(row); }
+    else kWrap.appendChild(el("p", "ft-empty", T("treeNoChildren")));
+    box.appendChild(tier(T("treeChildren") + (kids.length ? " (" + kids.length + ")" : ""), kWrap, "ft-bottom"));
+    return box;
   }
 
-  function build(v) {
-    const nodes = members(v);
-    const { w, h, pos, ids } = layout(v, nodes);
-    const svg = svgEl("svg", { class: "tree-svg", width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": T("treeAria", v.title) });
-    svg.dataset.w = w; svg.dataset.h = h;
-    const gEdges = svgEl("g", {}, svg), gNodes = svgEl("g", {}, svg);
-    const edgeEls = [], nodeEl = {};
-    const curve = (a, b, cls, type) => {
-      const x1 = pos[a].x, y1 = pos[a].y + NH, x2 = pos[b].x, y2 = pos[b].y, my = (y1 + y2) / 2;
-      const el = svgEl("path", { d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`, class: cls }, gEdges);
-      edgeEls.push({ el, a, b, type });
-    };
-    nodes.forEach(c => {
-      c.parents.forEach(pid => { if (ids.has(pid)) curve(pid, c.id, "edge", "child"); });
-      (c.altParents || []).forEach(pid => { if (ids.has(pid)) curve(pid, c.id, "edge alt", "alt"); });
-    });
-    const seen = new Set();
-    nodes.forEach(a => a.spouses.forEach(sid => {
-      if (!ids.has(sid)) return;
-      const key = [a.id, sid].sort().join("|"); if (seen.has(key)) return; seen.add(key);
-      const pa = pos[a.id], pb = pos[sid];
-      let d;
-      if (pa.y === pb.y) { const y = pa.y + NH; d = `M${pa.x},${y} Q${(pa.x + pb.x) / 2},${y + 30} ${pb.x},${y}`; }
-      else d = `M${pa.x},${pa.y + NH / 2} L${pb.x},${pb.y + NH / 2}`;
-      const el = svgEl("path", { d, class: "edge spouse" }, gEdges);
-      edgeEls.push({ el, a: a.id, b: sid, type: "spouse" });
-    }));
-    nodes.forEach(n => {
-      const p = pos[n.id];
-      const g = svgEl("g", { class: "node", tabindex: 0, transform: `translate(${p.x - NW / 2},${p.y})`, "data-id": n.id, role: "button", "aria-label": n.name }, gNodes);
-      svgEl("rect", { width: NW, height: NH, rx: 10, fill: COLORS[n.cat] || "#555" }, g);
-      const t = svgEl("text", { x: NW / 2, y: NH / 2 + 4, "text-anchor": "middle" }, g);
-      t.textContent = n.name.length > 15 ? n.name.slice(0, 14) + "…" : n.name;
-      const tt = svgEl("title", {}, g); tt.textContent = n.name;
-      g.addEventListener("click", () => onOpen(n.id));
-      g.addEventListener("keydown", ev => { if (ev.key === "Enter") onOpen(n.id); });
-      g.addEventListener("mouseenter", () => highlight(v.id, n.id));
-      g.addEventListener("focus", () => highlight(v.id, n.id));
-      g.addEventListener("mouseleave", () => clearHi(v.id));
-      g.addEventListener("blur", () => clearHi(v.id));
-      nodeEl[n.id] = g;
-    });
-    state[v.id] = { svg, nodes, nodeEl, edgeEls, pos, w, h };
-  }
-
-  function highlight(vid, id) {
-    const s = state[vid];
-    const rel = new Set([id]);
-    s.edgeEls.forEach(e => { if (e.a === id) rel.add(e.b); if (e.b === id) rel.add(e.a); });
-    s.svg.classList.add("dim");
-    Object.entries(s.nodeEl).forEach(([k, el]) => el.classList.toggle("hi", rel.has(k)));
-    s.edgeEls.forEach(e => e.el.classList.toggle("hi", e.a === id || e.b === id));
-  }
-  function clearHi(vid) {
-    const s = state[vid];
-    s.svg.classList.remove("dim");
-    Object.values(s.nodeEl).forEach(el => el.classList.remove("hi"));
-    s.edgeEls.forEach(e => e.el.classList.remove("hi"));
-  }
-  const isMobile = () => window.matchMedia("(max-width:600px)").matches;
-  let relMode = null; // {id, full} όταν δείχνουμε μόνο τους άμεσους συγγενείς
-  function fitScale() {
-    const st = state[current];
-    if (!st || !wrap.clientWidth) return 1;
-    const f = Math.min(1, (wrap.clientWidth - 8) / st.w);
-    return relMode && relMode.vid === current ? Math.max(f, 0.6) : f;
-  }
-  function setScale(s) {
-    scale = Math.max(0.1, Math.min(2.5, s));
-    if (!current) return;
-    const st = state[current];
-    st.svg.setAttribute("width", st.w * scale);
-    st.svg.setAttribute("height", st.h * scale);
-    wrap.style.height = isMobile() ? Math.min(window.innerHeight * 0.6, st.h * scale + 12) + "px" : "";
-  }
-  function legend(v) {
-    const cats = [...new Set(state[v.id].nodes.map(n => n.cat))];
-    const box = document.getElementById("tree-legend");
-    box.innerHTML = "";
-    cats.forEach(c => {
-      const s = document.createElement("span"); s.className = "legend";
-      const i = document.createElement("i"); i.style.background = COLORS[c] || "#555";
-      s.append(i, document.createTextNode(CATEGORIES[c]));
-      box.appendChild(s);
-    });
-  }
-  // κινητό: ολόκληρο δέντρο ως λίστα ανά γενιά, με οικογένειες που ανοίγουν
-  const getGenNames = () => T("genNames");
-  function buildList(v) {
-    const st = state[v.id], nodes = st.nodes, ids = new Set(nodes.map(n => n.id));
+  // ---------- Ανά γενιά ----------
+  function renderGens() {
+    const v = viewById(current);
+    const nodes = members(v), ids = new Set(nodes.map(n => n.id));
     const G = localGens(v, nodes), maxGen = Math.max(...Object.values(G));
-    const box = document.createElement("div"); box.className = "tree-list";
-    const link = n => {
-      const a = document.createElement("a"); a.href = "#/e/" + n.id; a.className = "tl-name"; a.dataset.id = n.id;
-      a.style.borderLeftColor = COLORS[n.cat] || "#555";
-      a.textContent = (n.icon ? n.icon + " " : "") + n.name;
-      a.addEventListener("click", ev => { ev.preventDefault(); onOpen(n.id); });
-      return a;
-    };
-    st.listEl = {};
+    const box = el("div", "gens");
+    const names = T("genNames") || [];
     for (let g = 0; g <= maxGen; g++) {
       const row = nodes.filter(n => G[n.id] === g);
       if (!row.length) continue;
-      const sec = document.createElement("section"); sec.className = "tl-gen";
-      const h = document.createElement("h3"); h.textContent = (getGenNames()[g] || T("genFallback", g + 1)) + " (" + row.length + ")";
-      sec.appendChild(h);
-      // ομάδες ανά ζεύγος γονέων μέσα στο δέντρο
+      const d = el("details", "gen"); d.open = true;
+      const sm = el("summary");
+      sm.append(el("span", "gen-name", names[g] || T("genFallback", g + 1)), el("span", "gen-count", String(row.length)));
+      d.appendChild(sm);
       const groups = new Map();
       row.forEach(n => {
         const ps = n.parents.filter(p => ids.has(p)).sort();
@@ -191,87 +163,113 @@
       });
       groups.forEach(({ ps, kids }) => {
         let list;
-        if (!ps.length) { list = document.createElement("div"); list.className = "tl-items"; sec.appendChild(list); }
+        if (!ps.length || groups.size === 1) { list = el("div", "gen-items"); if (ps.length && groups.size === 1) { const lab = el("p", "gen-sub", T("kidsOf", ps.map(p => BYID[p].name).join(" & "), kids.length)); d.appendChild(lab); } d.appendChild(list); }
         else {
-          const d = document.createElement("details"); d.className = "tl-fam";
-          const sm = document.createElement("summary");
-          sm.textContent = T("kidsOf", ps.map(p => BYID[p].name).join(" & "), kids.length);
-          d.appendChild(sm);
-          list = document.createElement("div"); list.className = "tl-items"; d.appendChild(list);
-          sec.appendChild(d);
+          const f = el("details", "gen-fam"); f.open = true;
+          f.appendChild(el("summary", null, T("kidsOf", ps.map(p => BYID[p].name).join(" & "), kids.length)));
+          list = el("div", "gen-items"); f.appendChild(list); d.appendChild(f);
         }
         kids.forEach(n => {
-          const a = link(n); list.appendChild(a); st.listEl[n.id] = a;
+          const p = pill(n, n.id === focusId ? "on" : "");
           const sp = n.spouses.filter(x => ids.has(x));
-          if (sp.length) { const s = document.createElement("small"); s.textContent = T("spouseOf", sp.map(x => BYID[x].name).join(", ")); a.appendChild(s); }
+          if (sp.length) p.title = n.name + " · " + T("spouseOf", sp.map(x => BYID[x].name).join(", "));
+          list.appendChild(p);
         });
       });
-      box.appendChild(sec);
+      box.appendChild(d);
     }
-    st.list = box;
+    return box;
   }
-  function select(vid) {
-    const v = viewById(vid) || TREE_VIEWS[0];
-    if (!state[v.id]) build(v);
-    current = v.id;
+
+  function render(opts) {
+    if (!wrap) return;
+    const keepScroll = opts && opts.keepScroll;
+    const y = window.scrollY;
     wrap.innerHTML = "";
-    const asList = isMobile() && !v.hidden;
-    wrap.classList.toggle("as-list", asList);
-    document.getElementById("view-tree").classList.toggle("list-mode", asList);
-    document.querySelectorAll(".zoom").forEach(z => z.hidden = asList);
-    if (asList) {
-      if (!state[v.id].list) buildList(v);
-      wrap.appendChild(state[v.id].list);
-      wrap.style.height = "";
-    } else {
-      wrap.appendChild(state[v.id].svg);
-      setScale(isMobile() ? fitScale() : scale);
-    }
-    legend(v);
-    document.getElementById("tree-note").textContent = v.note || "";
-    document.querySelectorAll("#tree-views button").forEach(b => b.classList.toggle("active", b.dataset.view === v.id));
-    wrap.scrollTo(0, 0);
-    const tg = document.getElementById("tree-full");
-    if (tg) tg.hidden = !(relMode && relMode.vid === v.id);
+    wrap.appendChild(mode === "gens" ? renderGens() : renderFocus());
+    const v = viewById(current);
+    document.getElementById("tree-note").textContent = (v && v.note) || "";
+    document.querySelectorAll("#tree-views button").forEach(b => {
+      const on = b.dataset.view === current;
+      b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (ui.modes) ui.modes.forEach(b => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (ui.jump) { ui.jump.value = ""; hideSuggest(); }
+    if (keepScroll) window.scrollTo(0, y);
   }
-  // όψη μόνο με γονείς, αδέλφια, παιδιά, συζύγους
-  function relView(id, full) {
-    const n = BYID[id], set = new Set([id]);
-    n.parents.forEach(p => set.add(p));
-    (n.spouses || []).forEach(p => set.add(p));
-    ENTRIES.forEach(e => {
-      if (e.parents.includes(id)) set.add(e.id);
-      if (e.id !== id && n.parents.length && n.parents.some(p => e.parents.includes(p))) set.add(e.id);
-    });
-    const vid = "rel-" + id;
-    if (!viewById(vid)) TREE_VIEWS.push({ id: vid, hidden: true, title: T("relTitle", n.name), ids: [...set], note: T("relNote", n.name) });
-    relMode = { vid, id, full };
-    return vid;
+
+  function goTo(id) {
+    if (!BYID[id] || id === focusId && mode === "focus") { if (mode !== "focus") { mode = "focus"; render(); } return; }
+    if (focusId) stack.push({ view: current, id: focusId });
+    const vs = viewsOf(id);
+    if (vs.length && !vs.some(v => v.id === current)) current = vs[0].id;
+    focusId = id; mode = "focus";
+    render(); syncUrl();
+    const c = wrap.querySelector(".fc"); if (c) c.scrollIntoView({ block: "nearest" });
   }
-  // σύρσιμο και τσίμπημα (pinch) μόνο μέσα στο πλαίσιο
-  function enableGestures() {
-    const pts = new Map();
-    let startDist = 0, startScale = 1, moved = false, last = null;
-    wrap.addEventListener("pointerdown", e => {
-      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      moved = false; last = { x: e.clientX, y: e.clientY };
-      if (pts.size === 2) { const [a, b] = [...pts.values()]; startDist = Math.hypot(a.x - b.x, a.y - b.y); startScale = scale; }
+  function goBack() {
+    const prev = stack.pop();
+    if (!prev) return;
+    current = viewById(prev.view) ? prev.view : current; focusId = prev.id; mode = "focus";
+    render(); syncUrl();
+  }
+
+  // ---------- Αναζήτηση προσώπου ----------
+  function candidates() {
+    const inTrees = new Set(publicViews().flatMap(v => members(v).map(n => n.id)));
+    return ENTRIES.filter(e => inTrees.has(e.id) || e.parents.length || e.children.length || e.spouses.length);
+  }
+  function hideSuggest() { if (ui.list) { ui.list.hidden = true; ui.list.innerHTML = ""; } }
+  function showSuggest() {
+    const q = norm(ui.jump.value.trim());
+    ui.list.innerHTML = "";
+    if (!q) return hideSuggest();
+    const all = candidates();
+    const starts = all.filter(e => norm(e.name).startsWith(q));
+    const rest = all.filter(e => !norm(e.name).startsWith(q) && norm(e.name).includes(q));
+    const hits = starts.concat(rest).slice(0, 8);
+    if (!hits.length) ui.list.appendChild(el("li", "jump-none", T("treeNoResults")));
+    hits.forEach(e => {
+      const li = el("li"); const b = el("button", "jump-item"); b.type = "button"; b.dataset.id = e.id;
+      b.style.setProperty("--c", color(e));
+      b.append(el("span", "fp-ic", e.icon || ""), el("span", null, e.name), el("small", null, CATEGORIES[e.cat] || ""));
+      b.onmousedown = ev => ev.preventDefault();
+      b.onclick = () => { ui.jump.value = ""; hideSuggest(); ui.jump.blur(); if (e.id === focusId) { mode = "focus"; render(); } else goTo(e.id); };
+      li.appendChild(b); ui.list.appendChild(li);
     });
-    wrap.addEventListener("pointermove", e => {
-      if (!pts.has(e.pointerId)) return;
-      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pts.size === 2 && startDist) {
-        const [a, b] = [...pts.values()];
-        setScale(startScale * Math.hypot(a.x - b.x, a.y - b.y) / startDist); moved = true;
-      } else if (pts.size === 1 && last && e.pointerType !== "mouse") {
-        const dx = e.clientX - last.x, dy = e.clientY - last.y;
-        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
-        wrap.scrollLeft -= dx; wrap.scrollTop -= dy; last = { x: e.clientX, y: e.clientY };
-      }
+    ui.list.hidden = false;
+    ui.hits = hits;
+  }
+
+  function buildToolbar() {
+    const sec = document.getElementById("view-tree");
+    let bar = document.getElementById("tree-tools");
+    if (bar) bar.remove();
+    bar = el("div", "tree-tools"); bar.id = "tree-tools";
+    const seg = el("div", "tree-mode"); seg.setAttribute("role", "tablist"); seg.setAttribute("aria-label", T("treeModeAria"));
+    ui.modes = [["focus", "treeModeFocus"], ["gens", "treeModeGens"]].map(([m, k]) => {
+      const b = el("button", null, T(k)); b.type = "button"; b.dataset.mode = m; b.setAttribute("role", "tab");
+      b.onclick = () => { if (mode !== m) { mode = m; render({ keepScroll: true }); } };
+      seg.appendChild(b); return b;
     });
-    const end = e => { pts.delete(e.pointerId); if (pts.size < 2) startDist = 0; if (!pts.size) last = null; };
-    ["pointerup", "pointercancel", "pointerleave"].forEach(t => wrap.addEventListener(t, end));
-    wrap.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    const jw = el("div", "tree-jump");
+    const inp = el("input"); inp.type = "search"; inp.id = "tree-jump"; inp.autocomplete = "off";
+    inp.placeholder = T("treeJumpPh"); inp.setAttribute("aria-label", T("treeJumpAria"));
+    const list = el("ul", "jump-list"); list.hidden = true; list.id = "tree-jump-list";
+    inp.oninput = showSuggest;
+    inp.onfocus = () => { if (inp.value.trim()) showSuggest(); };
+    inp.onblur = () => setTimeout(hideSuggest, 150);
+    inp.onkeydown = ev => {
+      if (ev.key === "Enter") { ev.preventDefault(); const first = list.querySelector(".jump-item"); if (first) first.click(); }
+      else if (ev.key === "Escape") { inp.value = ""; hideSuggest(); }
+    };
+    jw.append(inp, list);
+    bar.append(seg, jw);
+    sec.insertBefore(bar, document.getElementById("tree-wrap"));
+    ui.jump = inp; ui.list = list;
   }
 
   window.Tree = {
@@ -279,53 +277,49 @@
       const bar = document.getElementById("tree-views");
       if (!bar) return;
       bar.innerHTML = "";
-      TREE_VIEWS.filter(v => !v.hidden).forEach(v => {
-        const b = document.createElement("button");
-        b.textContent = v.title; b.dataset.view = v.id; b.onclick = () => { location.hash = "#/tree/" + v.id; };
+      publicViews().forEach(v => {
+        const b = el("button", null, v.title);
+        b.type = "button"; b.dataset.view = v.id; b.setAttribute("role", "tab");
+        b.onclick = () => { const h = "#/tree/" + v.id; if (location.hash !== h) location.hash = h; else this.open(v.id); };
         bar.appendChild(b);
       });
     },
+    // αλλαγή γλώσσας: ξαναχτίζουμε τα κείμενα κρατώντας πρόσωπο, καρτέλα και ιστορικό
     reset() {
-      for (const k in state) delete state[k];
-      for (let i = TREE_VIEWS.length - 1; i >= 0; i--) { if (TREE_VIEWS[i].hidden) TREE_VIEWS.splice(i, 1); }
-      relMode = null;
+      langRefresh = true;
       this.buildButtons();
-      const vt = document.getElementById("view-tree");
-      if (vt && !vt.hidden && current) select(viewById(current) ? current : TREE_VIEWS[0].id);
+      buildToolbar();
     },
-    init(openFn) {
-      onOpen = openFn;
+    init() {
       wrap = document.getElementById("tree-wrap");
       this.buildButtons();
-      document.getElementById("zoom-in").onclick = () => setScale(scale + 0.15);
-      document.getElementById("zoom-out").onclick = () => setScale(scale - 0.15);
-      document.getElementById("zoom-reset").onclick = () => setScale(isMobile() ? fitScale() : 1);
-      const tg = document.getElementById("tree-full");
-      if (tg) tg.onclick = () => { const r = relMode; relMode = null; if (r) this.focus(r.id, r.full, true); };
-      enableGestures();
+      buildToolbar();
     },
-    show(vid) { relMode = null; this._show(vid); },
-    _show(vid) { if (vid && viewById(vid)) select(vid); else if (!current || viewById(current).hidden) select(TREE_VIEWS[0].id); else select(current); },
-    // προβολές στις οποίες συμμετέχει μια καταχώριση
-    viewsOf(id) { return TREE_VIEWS.filter(v => !v.hidden).filter(v => members(v).some(n => n.id === id)); },
-    has(id) { return this.viewsOf(id).length > 0; },
-    focus(id, vid, noRel) {
-      const views = this.viewsOf(id).filter(x => !x.hidden);
-      if (!views.length) return;
-      let v = views.find(x => x.id === vid) || views.find(x => x.id === current) || views[0];
-      if (isMobile() && !noRel) v = viewById(relView(id, v.id)); else relMode = null;
-      select(v.id);
-      const st = state[v.id];
-      if (wrap.classList.contains("as-list")) {
-        const a = st.listEl[id]; if (!a) return;
-        const d = a.closest("details"); if (d) d.open = true;
-        a.scrollIntoView({ block: "center" });
-        a.classList.add("pulse"); setTimeout(() => a.classList.remove("pulse"), 2500);
-        return;
+    show(vid) { this.open(vid); },
+    // Καλείται από τη δρομολόγηση: #/tree , #/tree/<view> , #/tree/<view>/<id>
+    open(vid, id) {
+      const refresh = langRefresh; langRefresh = false;
+      let v = vid ? viewById(vid) : null;
+      const person = id && BYID[id] ? id : null;
+      if (refresh && current && focusId && (!vid || vid === current || (person && person === focusId))) {
+        // ίδια κατάσταση, άλλη γλώσσα
+        if (person) focusId = person;
+        render({ keepScroll: true }); syncUrl(); return;
       }
-      const el = st.nodeEl[id], p = st.pos[id];
-      wrap.scrollTo({ left: Math.max(0, p.x * scale - wrap.clientWidth / 2), top: Math.max(0, p.y * scale - wrap.clientHeight / 2), behavior: "smooth" });
-      el.classList.add("pulse"); setTimeout(() => el.classList.remove("pulse"), 2500);
-    }
+      if (!v && person) v = viewsOf(person)[0] || null;
+      if (!v) v = vid ? null : (viewById(current) && !person ? viewById(current) : null);
+      if (!v || v.hidden) v = publicViews()[0];
+      current = v.id;
+      // νέα πλοήγηση από hash (deep link, κουμπί οικογένειας, επιστροφή από καρτέλα): καθαρό ιστορικό «Πίσω»
+      stack = [];
+      focusId = person || anchorFor(v);
+      mode = "focus";
+      if (!focusId || !BYID[focusId]) focusId = anchorFor(v);
+      render(); syncUrl();
+    },
+    viewsOf,
+    has(id) { return viewsOf(id).length > 0; },
+    focus(id, vid) { this.open(vid, id); },
+    state() { return { view: current, id: focusId, mode, stack: stack.length }; }
   };
 })();
