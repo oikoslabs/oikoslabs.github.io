@@ -108,15 +108,16 @@ function mythOfDay(d){
   const [id,i]=list[(day*7919)%list.length];return {e:BYID[id],m:BYID[id].myths[i]};
 }
 
-// Ανάγνωση φωναχτά (Web Speech API, el-GR)
+// Ανάγνωση φωναχτά (Web Speech API, el-GR / en-US)
 const Speech = {
   ok:typeof window!=="undefined"&&"speechSynthesis" in window,
   rate:1,
-  voice(){if(!this.ok)return null;const v=speechSynthesis.getVoices();return v.find(x=>/^el(-|_|$)/i.test(x.lang))||null},
+  langCode(){return (typeof Lang!=="undefined"&&Lang.isEn())?"en-US":"el-GR"},
+  voice(){if(!this.ok)return null;const v=speechSynthesis.getVoices();const re=(typeof Lang!=="undefined"&&Lang.isEn())?/^en(-|_|$)/i:/^el(-|_|$)/i;return v.find(x=>re.test(x.lang))||null},
   play(text,onEnd){
     if(!this.ok)return false;speechSynthesis.cancel();
-    const parts=text.match(/[^.;!;·]+[.;!;·]*/g)||[text];const v=this.voice();let n=0;
-    parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang="el-GR";if(v)u.voice=v;u.rate=this.rate;
+    const parts=text.match(/[^.;!;·]+[.;!;·]*/g)||[text];const v=this.voice();const lc=this.langCode();let n=0;
+    parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang=lc;if(v)u.voice=v;u.rate=this.rate;
       if(i===parts.length-1)u.onend=()=>onEnd&&onEnd();speechSynthesis.speak(u);n++});
     return true;
   },

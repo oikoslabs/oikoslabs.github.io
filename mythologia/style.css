@@ -440,3 +440,18 @@ body.dark .tl-fam{background:#1e2636;border-color:#fff2}body.dark .tl-name{backg
 .frag-el{margin:.3em 0}.frag-ref{font-size:.85em;opacity:.8;margin:.2em 0}.frag-note{font-size:.85em;opacity:.75;margin:.2em 0}
 
 @media (max-width:600px){#view-tree.list-mode .line-legend{display:none}}
+
+/* ===== Bilingual (ΕΛ / EN) toggle & static page switcher ===== */
+.prefs{min-height:2.1rem}
+.prefs button.lang-btn{display:inline-flex;align-items:center;gap:.25rem;font-weight:600;letter-spacing:.02em;padding:.3rem .7rem}
+.prefs button.lang-btn span{opacity:.7;transition:opacity .15s}
+.prefs button.lang-btn span.active{opacity:1;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.prefs button.lang-btn:hover span.active{color:var(--navy)}
+.static-lang{display:inline-flex;align-items:center;gap:.35rem;margin-top:.6rem;background:#ffffff22;border:1px solid #ffffff55;border-radius:999px;padding:.25rem .75rem;font-size:.88rem}
+.static-lang a,.static-lang strong{color:#fff;text-decoration:none;padding:.05rem .25rem}
+.static-lang strong{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.static-lang a:hover{color:var(--gold)}
+.static-lang .sl-sep{opacity:.55;color:#fff}
+.static blockquote.q-gr{font-style:italic;border-left:3px solid var(--gold);padding:.4rem .8rem;margin:.5rem 0 .2rem;background:#faf6e9;border-radius:0 8px 8px 0}
+body.dark .static blockquote.q-gr{background:#1b2333}
+@media(prefers-color-scheme:dark){body.static blockquote.q-gr{background:#1b2333;color:#e8e4da}}

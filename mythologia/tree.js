@@ -3,6 +3,7 @@
   const NS = "http://www.w3.org/2000/svg";
   const NW = 104, NH = 40, GX = 14, RH = 120, PAD = 40;
   const COLORS = { primordial: "#5b3f8c", titans: "#8a5a2b", gods: "#0d5eaf", minor: "#2f7d6d", heroes: "#a23b3b", monsters: "#3d6b3a" };
+  const T = (k, ...a) => typeof t === "function" ? t(k, ...a) : k;
   const state = {};            // id προβολής -> {svg, nodes, nodeEl, edgeEls, w, h}
   let wrap, scale = 1, current = null, onOpen = () => {};
 
@@ -77,7 +78,7 @@
   function build(v) {
     const nodes = members(v);
     const { w, h, pos, ids } = layout(v, nodes);
-    const svg = svgEl("svg", { class: "tree-svg", width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": "Γενεαλογικό δέντρο: " + v.title });
+    const svg = svgEl("svg", { class: "tree-svg", width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": T("treeAria", v.title) });
     svg.dataset.w = w; svg.dataset.h = h;
     const gEdges = svgEl("g", {}, svg), gNodes = svgEl("g", {}, svg);
     const edgeEls = [], nodeEl = {};
@@ -161,7 +162,7 @@
     });
   }
   // κινητό: ολόκληρο δέντρο ως λίστα ανά γενιά, με οικογένειες που ανοίγουν
-  const GEN_NAMES = ["Πρώτη γενιά", "Δεύτερη γενιά", "Τρίτη γενιά", "Τέταρτη γενιά", "Πέμπτη γενιά", "Έκτη γενιά", "Έβδομη γενιά"];
+  const getGenNames = () => T("genNames");
   function buildList(v) {
     const st = state[v.id], nodes = st.nodes, ids = new Set(nodes.map(n => n.id));
     const G = localGens(v, nodes), maxGen = Math.max(...Object.values(G));
@@ -178,7 +179,7 @@
       const row = nodes.filter(n => G[n.id] === g);
       if (!row.length) continue;
       const sec = document.createElement("section"); sec.className = "tl-gen";
-      const h = document.createElement("h3"); h.textContent = (GEN_NAMES[g] || "Γενιά " + (g + 1)) + " (" + row.length + ")";
+      const h = document.createElement("h3"); h.textContent = (getGenNames()[g] || T("genFallback", g + 1)) + " (" + row.length + ")";
       sec.appendChild(h);
       // ομάδες ανά ζεύγος γονέων μέσα στο δέντρο
       const groups = new Map();
@@ -194,7 +195,7 @@
         else {
           const d = document.createElement("details"); d.className = "tl-fam";
           const sm = document.createElement("summary");
-          sm.textContent = "Παιδιά: " + ps.map(p => BYID[p].name).join(" & ") + " (" + kids.length + ")";
+          sm.textContent = T("kidsOf", ps.map(p => BYID[p].name).join(" & "), kids.length);
           d.appendChild(sm);
           list = document.createElement("div"); list.className = "tl-items"; d.appendChild(list);
           sec.appendChild(d);
@@ -202,7 +203,7 @@
         kids.forEach(n => {
           const a = link(n); list.appendChild(a); st.listEl[n.id] = a;
           const sp = n.spouses.filter(x => ids.has(x));
-          if (sp.length) { const s = document.createElement("small"); s.textContent = "σύζυγος: " + sp.map(x => BYID[x].name).join(", "); a.appendChild(s); }
+          if (sp.length) { const s = document.createElement("small"); s.textContent = T("spouseOf", sp.map(x => BYID[x].name).join(", ")); a.appendChild(s); }
         });
       });
       box.appendChild(sec);
@@ -243,7 +244,7 @@
       if (e.id !== id && n.parents.length && n.parents.some(p => e.parents.includes(p))) set.add(e.id);
     });
     const vid = "rel-" + id;
-    if (!viewById(vid)) TREE_VIEWS.push({ id: vid, hidden: true, title: "Συγγενείς: " + n.name, ids: [...set], note: "Άμεσοι συγγενείς του/της " + n.name + ". Πατήστε «Δείτε όλο το δέντρο» για όλη την οικογένεια." });
+    if (!viewById(vid)) TREE_VIEWS.push({ id: vid, hidden: true, title: T("relTitle", n.name), ids: [...set], note: T("relNote", n.name) });
     relMode = { vid, id, full };
     return vid;
   }
@@ -274,15 +275,28 @@
   }
 
   window.Tree = {
-    init(openFn) {
-      onOpen = openFn;
-      wrap = document.getElementById("tree-wrap");
+    buildButtons() {
       const bar = document.getElementById("tree-views");
+      if (!bar) return;
+      bar.innerHTML = "";
       TREE_VIEWS.filter(v => !v.hidden).forEach(v => {
         const b = document.createElement("button");
         b.textContent = v.title; b.dataset.view = v.id; b.onclick = () => { location.hash = "#/tree/" + v.id; };
         bar.appendChild(b);
       });
+    },
+    reset() {
+      for (const k in state) delete state[k];
+      for (let i = TREE_VIEWS.length - 1; i >= 0; i--) { if (TREE_VIEWS[i].hidden) TREE_VIEWS.splice(i, 1); }
+      relMode = null;
+      this.buildButtons();
+      const vt = document.getElementById("view-tree");
+      if (vt && !vt.hidden && current) select(viewById(current) ? current : TREE_VIEWS[0].id);
+    },
+    init(openFn) {
+      onOpen = openFn;
+      wrap = document.getElementById("tree-wrap");
+      this.buildButtons();
       document.getElementById("zoom-in").onclick = () => setScale(scale + 0.15);
       document.getElementById("zoom-out").onclick = () => setScale(scale - 0.15);
       document.getElementById("zoom-reset").onclick = () => setScale(isMobile() ? fitScale() : 1);
