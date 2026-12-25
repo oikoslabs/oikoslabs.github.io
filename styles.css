@@ -392,3 +392,9 @@ footer nav a { color: var(--muted); }
 @media (max-width: 759px) {
   .header-inner.has-wide-nav nav a { padding: 8px 2px; font-size: clamp(10px, 2.8vw, 13px); }
 }
+
+/* v11: SOS QR tab in header nav */
+@media (min-width: 760px) {
+  .header-inner nav a { padding: 8px 4px; }
+  .header-inner.has-wide-nav nav a { padding: 8px 3px; }
+}
