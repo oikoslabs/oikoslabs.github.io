@@ -453,3 +453,24 @@ footer nav a { color: var(--muted); }
   .header-inner.has-menu-btn .theme-btn { width: 36px; height: 36px; }
   .header-inner.has-menu-btn .menu-btn { min-width: 98px; padding: 0 7px; height: 36px; }
 }
+
+/* v13: wider desktop layout */
+@media (min-width: 1100px) {
+  .wrap { width: min(94vw, 1380px); padding-inline: 28px; }
+  main.kat-wrap { width: min(94vw, 1380px); padding-inline: 28px; }
+  main { padding-top: 40px; }
+
+  /* card grids: 3 columns on wide screens */
+  .app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .epi-hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .guide-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .shot-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  /* comfortable reading width for long text */
+  .lede, .section-lead { max-width: 72ch; }
+  .section-lead { margin-left: 0; margin-right: 0; }
+  .prose > p, .prose > ul, .prose > ol,
+  main.wrap > p, main.wrap > ul:not([class]), main.wrap > ol:not([class]),
+  .faq-list p, .kat-section > p, .kat-caption { max-width: 76ch; }
+  .steps, .faq-list, .feature-list, .audience-list { max-width: 1100px; }
+}
