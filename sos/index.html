@@ -93,6 +93,13 @@ body.emergency #emg{display:block;margin:0 auto}
 .emg-foot{text-align:center;padding:6px 10px 26px}
 .emg-foot a{color:#555;font-size:.9rem}
 .emg-err{background:#fff;border:2px solid #c62828;border-radius:12px;padding:16px;margin:0 0 12px;font-size:1.05rem;line-height:1.45}
+.emg-privacy{text-align:center;margin:18px 0 4px}
+.emg-clear{display:inline-block;background:#fff;border:2px solid #555;color:#222;font-weight:800;font-size:1.05rem;padding:12px 18px;border-radius:10px;cursor:pointer}
+.emg-auto{font-size:.78rem;color:#666;margin:8px 0 0}
+.emg-closed{background:#fff;border:1px solid #ddd;border-radius:12px;padding:22px 16px;margin:18px 0 12px;text-align:center;font-size:1.1rem;line-height:1.5}
+.emg-closed p{margin:0 0 10px}
+.emg-closed .en{color:#444;font-size:1rem}
+.emg-own{display:inline-block;margin-top:8px;background:none;border:1px solid #aaa;color:#444;font-size:.9rem;padding:9px 14px;border-radius:8px;text-decoration:none}
 
 /* ---------- A4 sticker sheet (print only) ---------- */
 #sheet{display:none}
@@ -493,12 +500,29 @@ function contactCard(c, idx){
   const btn = c.phone && validPhone(c.phone) ? `<a class="callbtn" href="${esc(telHref(c.phone))}">📞 Κάλεσε · Call ${esc(c.phone)}</a>` : '';
   return `<div class="card contact"><div class="k">${label}</div><div class="v">${esc(who)}</div>${btn}</div>`;
 }
+/* Privacy: the scanned details are kept only in this page's memory, and only for a limited time. */
+const EMG_CLEAR_MS = 30 * 60 * 1000;
+let emgData = null;      // decoded details (in memory only)
+let emgTimer = null;
+let emgClearAt = 0;
+function stripHash(){
+  // Remove #d=... from the address bar and from this history entry, so it cannot be copied, shared or reloaded.
+  if(location.hash){ try{ history.replaceState(null, '', location.pathname); }catch(e){} }
+}
+function stopEmgTimer(){ if(emgTimer){ clearTimeout(emgTimer); emgTimer=null; } emgClearAt=0; }
+function startEmgTimer(){
+  stopEmgTimer();
+  emgClearAt = Date.now() + EMG_CLEAR_MS;
+  emgTimer = setTimeout(clearEmergency, EMG_CLEAR_MS);
+}
 async function showEmergency(){
   document.body.classList.add('emergency');
   document.title = 'ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ - SOS / EMERGENCY - SOS';
   const el=$('emg');
+  const hash = location.hash;
   let body='', d=null;
-  try{ d=await decodePayload(location.hash); }catch(e){}
+  try{ d=await decodePayload(hash); }catch(e){}
+  emgData = d;
   if(d){
     body = card('name','ΟΝΟΜΑ · NAME', d.name)
       + card('blood','ΟΜΑΔΑ ΑΙΜΑΤΟΣ · BLOOD TYPE', d.blood)
@@ -510,15 +534,48 @@ async function showEmergency(){
   } else {
     body = `<div class="emg-err"><b>Δεν ήταν δυνατή η ανάγνωση των στοιχείων.</b><br>Could not read the emergency details. Δοκίμασε να σκανάρεις ξανά το QR. / Please scan the QR code again.</div>`;
   }
+  d = null;
   el.innerHTML = `<div class="emg-head"><div class="big">✚ ΕΚΤΑΚΤΗ ΑΝΑΓΚΗ</div><div class="big">EMERGENCY</div><div class="small">SOS · Ιατρικά στοιχεία / Medical info</div></div>
   <div class="emg-body">
     <a class="call112" href="tel:112">📞 Κάλεσε 112 · Call 112<span>Πρώτα κάλεσε βοήθεια / Call for help first</span></a>
     ${body}
     <p class="emg-note">🔒 Τα στοιχεία είναι μέσα στον σύνδεσμο και διαβάζονται μόνο σε αυτή τη συσκευή. Δεν αποθηκεύονται σε server.<br>Details are carried in the link itself and read only on this device. Nothing is stored on a server.</p>
+    <div class="emg-privacy">
+      <button type="button" class="emg-clear" id="emgClear">Κλείσιμο &amp; καθαρισμός / Close &amp; clear</button>
+      <p class="emg-auto">Τα στοιχεία σβήνουν αυτόματα σε 30 λεπτά / Auto-clears in 30 min</p>
+    </div>
   </div>
   <div class="emg-foot"><a href="${location.pathname}" id="makeOwn">Φτιάξε το δικό σου δωρεάν SOS QR · Oikos Labs</a></div>`;
+  stripHash();
+  startEmgTimer();
   window.scrollTo(0,0);
 }
+function clearEmergency(){
+  stopEmgTimer();
+  if(emgData){
+    (emgData.contacts||[]).forEach(c=>{ c.name=''; c.phone=''; });
+    Object.keys(emgData).forEach(k=>{ if(k!=='contacts') emgData[k]=''; });
+    emgData.contacts = null;
+    emgData = null;
+  }
+  stripHash();
+  document.body.classList.add('emergency');
+  document.title = 'SOS QR';
+  $('emg').innerHTML = `<div class="emg-head"><div class="big">✚ SOS QR</div></div>
+  <div class="emg-body">
+    <div class="emg-closed" role="status">
+      <p>🔒 Η κάρτα έκτακτης ανάγκης έκλεισε για προστασία δεδομένων. Σκανάρετε ξανά το QR αν χρειαστεί.</p>
+      <p class="en">Emergency card closed for privacy. Scan the QR again if needed.</p>
+      <a class="emg-own" href="${location.pathname}" id="makeOwnClosed">Δημιούργησε τη δική σου κάρτα SOS QR</a>
+    </div>
+  </div>`;
+  window.scrollTo(0,0);
+}
+$('emg').addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#emgClear')) clearEmergency(); });
+// If the tab was in the background when the 30 minutes passed, clear as soon as it is shown again.
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && emgClearAt && Date.now() >= emgClearAt) clearEmergency(); });
+// Restored from the browser's back/forward cache: never show old details again.
+window.addEventListener('pageshow', e=>{ if(e.persisted && document.body.classList.contains('emergency')) clearEmergency(); });
 function route(){
   if(location.hash.startsWith('#d=')){ showEmergency(); }
   else if(document.body.classList.contains('emergency')){ location.reload(); }
