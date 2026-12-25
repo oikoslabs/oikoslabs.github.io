@@ -68,6 +68,9 @@ canvas#cv{width:100%;max-width:300px;display:block;margin:16px auto 0;border-rad
 #installBtn[hidden]{display:none}
 #installHint{font-size:.82rem;color:var(--muted);text-align:center;margin:6px 0 0}
 #installHint[hidden]{display:none}
+.eftiaksa-badge{text-align:center;margin:18px 0 4px}
+.eftiaksa-badge a{display:inline-block;line-height:0}
+.eftiaksa-badge img{max-width:100%;height:auto}
 .del{background:none;border:1px solid #555;color:#ccc;padding:8px 12px;border-radius:6px;cursor:pointer;margin-top:8px}
 #upd{display:none;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#333;padding:10px 14px;border-radius:8px;gap:10px;align-items:center;box-shadow:0 4px 14px #000}
 #upd button{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:bold;cursor:pointer}
@@ -112,6 +115,7 @@ body.emergency #emg{display:block;margin:0 auto}
   html,body{background:#fff!important;margin:0;padding:0;overflow:visible}
   body>*{display:none!important}
   body>#sheet{display:grid!important}
+  .eftiaksa-badge{display:none!important}
   #sheet{width:210mm;height:296mm;padding:8mm 9mm;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:0;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sticker{border:0.3mm dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;padding-bottom:2mm;background:#fff;color:#000;break-inside:avoid;page-break-inside:avoid}
@@ -172,6 +176,9 @@ body.emergency #emg{display:block;margin:0 auto}
   <p class="brand"><a href="https://oikoslabs.github.io/">← Oikos Labs</a></p>
   <button type="button" id="installBtn" hidden>📲 Εγκατάσταση εφαρμογής</button>
   <p id="installHint" hidden></p>
+  <p class="eftiaksa-badge">
+    <a href="https://eftiaksa.gr/projects/sos-qr-karta-ektaktis-anaghkis-5f303e9f147693ec31339d24#project-support" target="_blank" rel="noopener"><img src="https://eftiaksa.gr/projects/sos-qr-karta-ektaktis-anaghkis-5f303e9f147693ec31339d24/badge.svg?action=vote&amp;theme=dark" width="180" height="42" loading="lazy" alt="Ψήφισε το SOS QR / Κάρτα Έκτακτης Ανάγκης στο Έφτιαξα"></a>
+  </p>
 </main>
 
 <section id="emg" aria-live="polite"></section>
