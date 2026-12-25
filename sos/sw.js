@@ -1,5 +1,5 @@
 // Change VERSION on every deploy so users get the update prompt.
-const VERSION = 'oikos-sos-2026-12-25-3';
+const VERSION = 'oikos-sos-2026-12-25-4';
 const ASSETS = ['./', './index.html', './qrcode.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

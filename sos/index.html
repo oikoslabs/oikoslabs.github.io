@@ -64,6 +64,10 @@ canvas#cv{width:100%;max-width:300px;display:block;margin:16px auto 0;border-rad
 .note{font-size:.82rem;color:var(--muted);line-height:1.45;margin-top:14px}
 .brand{font-size:.8rem;color:#888;text-align:center;margin-top:16px}
 .brand a{color:#aaa;text-decoration:underline;text-underline-offset:2px}
+#installBtn{display:block;width:100%;margin:14px 0 0;background:transparent;border:1px solid #666;color:#eee;padding:11px;border-radius:8px;font-weight:700;font-size:.95rem;cursor:pointer}
+#installBtn[hidden]{display:none}
+#installHint{font-size:.82rem;color:var(--muted);text-align:center;margin:6px 0 0}
+#installHint[hidden]{display:none}
 .del{background:none;border:1px solid #555;color:#ccc;padding:8px 12px;border-radius:6px;cursor:pointer;margin-top:8px}
 #upd{display:none;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#333;padding:10px 14px;border-radius:8px;gap:10px;align-items:center;box-shadow:0 4px 14px #000}
 #upd button{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:bold;cursor:pointer}
@@ -166,6 +170,8 @@ body.emergency #emg{display:block;margin:0 auto}
   <p class="note" data-t="disclaimer"></p>
   <p class="note"><span data-t="privacy"></span><br><button type="button" class="del" id="del" data-t="delete"></button></p>
   <p class="brand"><a href="https://oikoslabs.github.io/">← Oikos Labs</a></p>
+  <button type="button" id="installBtn" hidden>📲 Εγκατάσταση εφαρμογής</button>
+  <p id="installHint" hidden></p>
 </main>
 
 <section id="emg" aria-live="polite"></section>
@@ -599,9 +605,34 @@ $('del').addEventListener('click',()=>{ if(!confirm(t().confirmDel)) return;
 if(navigator.canShare) $('share').hidden=false;
 load(); setLang(lang); refreshPayload();
 route();
+
+// Install button (Android/desktop Chrome): shown only when the browser offers installation.
+(function(){
+  const btn=$('installBtn'), hint=$('installHint');
+  let deferred=null;
+  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone===true;
+  const txt=()=>lang==='EN'
+    ? {btn:'📲 Install app', done:'✓ SOS QR is installed on this device.', manual:'To install: open the Chrome menu (⋮) and tap “Install app” or “Add to Home screen”.'}
+    : {btn:'📲 Εγκατάσταση εφαρμογής', done:'✓ Το SOS QR είναι εγκατεστημένο σε αυτή τη συσκευή.', manual:'Για εγκατάσταση: άνοιξε το μενού του Chrome (⋮) και πάτα «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».'};
+  function refresh(){
+    const t2=txt();
+    btn.textContent=t2.btn;
+    if(standalone()){ btn.hidden=true; hint.hidden=true; return; }
+    if(deferred){ btn.hidden=false; hint.hidden=true; }
+  }
+  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferred=e; refresh(); });
+  window.addEventListener('appinstalled', ()=>{ deferred=null; btn.hidden=true; hint.textContent=txt().done; hint.hidden=standalone(); });
+  btn.addEventListener('click', async ()=>{
+    if(!deferred){ hint.textContent=txt().manual; hint.hidden=false; return; }
+    const ev=deferred; deferred=null; btn.hidden=true;
+    try{ await ev.prompt(); const c=await ev.userChoice; if(!c || c.outcome!=='accepted'){ hint.textContent=txt().manual; hint.hidden=false; } }catch(e){ hint.textContent=txt().manual; hint.hidden=false; }
+  });
+  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{ btn.textContent=txt().btn; if(!hint.hidden) hint.hidden=true; }));
+  refresh();
+})();
 // service worker + update prompt
 if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js').then(reg=>{
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js', {scope: './'}).then(reg=>{
     const show=()=>{ $('upd').style.display='flex'; $('updBtn').onclick=()=>reg.waiting&&reg.waiting.postMessage('SKIP_WAITING'); };
     if(reg.waiting && navigator.serviceWorker.controller) show();
     reg.addEventListener('updatefound',()=>{ const nw=reg.installing; nw&&nw.addEventListener('statechange',()=>{ if(nw.state==='installed'&&navigator.serviceWorker.controller) show(); }); });
