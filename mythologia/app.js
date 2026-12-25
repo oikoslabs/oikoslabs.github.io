@@ -29,18 +29,85 @@
     const f=el("figure","e-fig"),i=el("img");i.src=im.src;const dm=typeof IMG_DIMS!=="undefined"&&IMG_DIMS[im.src];if(dm){i.width=dm[0];i.height=dm[1]}i.alt=e.name;i.onerror=()=>f.replaceWith(el("div","icon big",e.icon));
     const c=el("figcaption");c.append(document.createTextNode(im.artist+" · "+im.license+" · "),link(im.page,null,"Wikimedia Commons"));
     c.lastChild.target="_blank";c.lastChild.rel="noopener";f.append(i,c);return f}
-  // ---- ανάγνωση φωναχτά ----
-  function speechBar(getText,label){
-    const b=el("div","tts");const play=el("button","tts-play","🔊 "+(label||T("read")));
-    const pause=el("button",null,"⏯");pause.title=T("pauseTitle");const stop=el("button",null,"⏹");stop.title=T("stopTitle");
-    const rate=el("select");T("rates").forEach(([v,t0])=>{const o=el("option",null,t0);o.value=v;if(+v===Speech.rate)o.selected=true;rate.appendChild(o)});
-    rate.title=T("speedTitle");const msg=el("span","tts-msg");
-    rate.onchange=()=>{Speech.rate=+rate.value};
-    play.onclick=()=>{if(!Speech.ok){msg.textContent=T("ttsUnsupported");return}
-      msg.textContent=Speech.voice()?"":T("ttsNoVoice");
-      Speech.play(getText())};
-    pause.onclick=()=>Speech.pause();stop.onclick=()=>Speech.stop();
-    b.append(play,pause,stop,rate,msg);return b}
+  // ---- ηχητική αφήγηση (MP3 + fallback σε Web Speech) ----
+  let activeAudioStop=null;
+  function stopActiveAudio(){if(activeAudioStop){try{activeAudioStop()}catch(_){}activeAudioStop=null}Speech.stop()}
+  function fmtTime(s){if(!isFinite(s)||s<0)return "--:--";const m=Math.floor(s/60),sec=Math.floor(s%60);return m+":"+(sec<10?"0":"")+sec}
+  function audioPlayer(e){
+    const lang=(typeof Lang!=="undefined"&&Lang.isEn())?"en":"el";
+    const src="audio/"+lang+"/"+e.id+".mp3";
+    const wrap=el("div","audio-player");wrap.setAttribute("role","region");wrap.setAttribute("aria-label",T("audioTitle"));
+    const row=el("div","ap-row");
+    const play=el("button","ap-play","▶ "+T("audioPlay"));play.type="button";
+    const stop=el("button","ap-stop","⏹");stop.type="button";stop.title=T("audioStop");stop.setAttribute("aria-label",T("audioStop"));
+    const seek=el("input","ap-seek");seek.type="range";seek.min="0";seek.max="100";seek.step="0.1";seek.value="0";seek.setAttribute("aria-label",T("audioSeek"));
+    const timeEl=el("span","ap-time","0:00 / --:--");
+    const rate=el("select","ap-rate");rate.title=T("audioSpeed");rate.setAttribute("aria-label",T("audioSpeed"));
+    const savedRate=Number(Prefs.get("audioRate",1));
+    const initRate=[0.85,1,1.25].includes(savedRate)?savedRate:1;
+    T("audioRates").forEach(([v,lbl])=>{const o=el("option",null,lbl);o.value=v;if(Number(v)===initRate)o.selected=true;rate.appendChild(o)});
+    const note=el("div","ap-note");note.hidden=true;
+    const audio=document.createElement("audio");audio.preload="metadata";audio.src=src;audio.playbackRate=initRate;
+    let fallback=false,fbPlaying=false,fbPaused=false,seeking=false;
+
+    const setPct=p=>{const v=Math.max(0,Math.min(100,isFinite(p)?p:0));seek.style.setProperty("--pct",v+"%")};
+    const updateTime=()=>{const d=audio.duration,c=audio.currentTime||0;timeEl.textContent=fmtTime(c)+" / "+fmtTime(d);if(!seeking&&isFinite(d)&&d>0){const p=(c/d)*100;seek.value=String(p);setPct(p)}};
+    const setPlayBtn=(state)=>{
+      play.classList.toggle("playing",state==="playing");
+      play.classList.toggle("loading",state==="loading");
+      if(state==="loading")play.textContent="⏳ "+T("audioLoading");
+      else if(state==="playing")play.textContent="⏸ "+T("audioPause");
+      else if(state==="paused")play.textContent="▶ "+T("audioResume");
+      else play.textContent="▶ "+T("audioPlay");
+    };
+    const resetAll=()=>{
+      if(fallback){stopActiveAudio();fbPlaying=false;fbPaused=false}
+      else{try{audio.pause();audio.currentTime=0}catch(_){}}
+      seek.value="0";setPct(0);setPlayBtn("idle");
+      timeEl.textContent="0:00 / "+fmtTime(audio.duration);
+    };
+    const startFallback=()=>{
+      fallback=true;seek.disabled=true;setPct(0);
+      note.hidden=false;note.textContent=Speech.ok?T("audioFallback"):T("ttsUnsupported");
+      if(!Speech.ok){setPlayBtn("idle");return}
+      Speech.rate=Number(rate.value)||1;
+      fbPlaying=true;fbPaused=false;setPlayBtn("playing");
+      activeAudioStop=resetAll;
+      Speech.play(entryText(e),()=>{fbPlaying=false;fbPaused=false;setPlayBtn("idle")});
+    };
+
+    audio.addEventListener("loadedmetadata",()=>{audio.playbackRate=Number(rate.value)||1;updateTime()});
+    audio.addEventListener("timeupdate",updateTime);
+    audio.addEventListener("waiting",()=>{if(!audio.paused)setPlayBtn("loading")});
+    audio.addEventListener("playing",()=>{audio.playbackRate=Number(rate.value)||1;setPlayBtn("playing")});
+    audio.addEventListener("pause",()=>{if(!audio.ended&&audio.currentTime>0.1)setPlayBtn("paused");else setPlayBtn("idle")});
+    audio.addEventListener("ended",()=>{seek.value="0";setPct(0);audio.currentTime=0;setPlayBtn("idle");updateTime()});
+    audio.addEventListener("error",()=>{if(!audio.paused||play.classList.contains("loading"))startFallback()});
+
+    play.onclick=()=>{
+      if(fallback){
+        if(!fbPlaying){startFallback()}
+        else{Speech.pause();fbPaused=!fbPaused;setPlayBtn(fbPaused?"paused":"playing")}
+        return;
+      }
+      if(!audio.paused){audio.pause();return}
+      if(activeAudioStop&&activeAudioStop!==resetAll)stopActiveAudio();
+      activeAudioStop=resetAll;
+      audio.playbackRate=Number(rate.value)||1;
+      setPlayBtn("loading");
+      const p=audio.play();
+      if(p&&typeof p.catch==="function"){p.catch(err=>{if(err&&err.name==="AbortError")return;startFallback()})}
+    };
+    stop.onclick=()=>{resetAll();if(activeAudioStop===resetAll)activeAudioStop=null};
+    seek.addEventListener("input",()=>{seeking=true;const p=Number(seek.value)||0;setPct(p);if(isFinite(audio.duration)&&audio.duration>0)timeEl.textContent=fmtTime((p/100)*audio.duration)+" / "+fmtTime(audio.duration)});
+    seek.addEventListener("change",()=>{seeking=false;if(isFinite(audio.duration)&&audio.duration>0)audio.currentTime=(Number(seek.value)/100)*audio.duration;updateTime()});
+    rate.onchange=()=>{const r=Number(rate.value)||1;Prefs.set("audioRate",r);audio.playbackRate=r;Speech.rate=r};
+
+    const progRow=el("div","ap-prog");progRow.append(seek,timeEl);
+    row.append(play,stop,progRow,rate);
+    wrap.append(row,note,audio);
+    return wrap;
+  }
   function tile(href,icon,title,desc,count,cls){
     const t0=link(href,"tile "+(cls||""));
     t0.append(el("div","t-icon",icon),el("h3",null,title),el("p",null,desc));
@@ -137,7 +204,7 @@
     head.lastChild.appendChild(el("p","lead",e.desc));
     const fav=el("button","favbtn");const setF=()=>{const f=Fav.has(id);fav.textContent=f?T("favOn"):T("favOff");fav.classList.toggle("on",f)};
     fav.onclick=()=>{Fav.toggle(id);setF()};setF();
-    const acts=el("div","e-actions");acts.append(fav,Share.bar(e.name+" — "+e.tag,Share.entryUrl(e.id)),Report.button(e),speechBar(()=>entryText(e),T("readCard")));head.lastChild.appendChild(acts);
+    const acts=el("div","e-actions");acts.append(fav,Share.bar(e.name+" — "+e.tag,Share.entryUrl(e.id)),Report.button(e));head.lastChild.appendChild(acts);head.lastChild.appendChild(audioPlayer(e));
     art.appendChild(head);
     if(Prefs.get("kids",false)){const kb=Y.kidsBox(id);if(kb)art.appendChild(kb)}
     const toc=el("nav","toc");art.appendChild(toc);
@@ -156,9 +223,9 @@
     if(e.stars)sec(mainCol,T("starChartTitle"),X.starChart(e));
     if(e.cult)sec(mainCol,CT[1]||T("cultDefault"),citeText("p",null,e.cult,e));
     if(e.history&&e.history.length){const box=el("div","hist-box");box.appendChild(el("p","hist-note",T("histNote")));
-      e.history.forEach(m=>{box.appendChild(el("h4",null,m.title));box.appendChild(speechBar(()=>m.title+". "+m.text.join(" "),T("read")));m.text.forEach(t0=>box.appendChild(el("p","myth",t0)))});
+      e.history.forEach(m=>{box.appendChild(el("h4",null,m.title));m.text.forEach(t0=>box.appendChild(el("p","myth",t0)))});
       sec(mainCol,T("histTitle"),box,"hist-sec")}
-    if(e.myths&&e.myths.length){const box=el("div");e.myths.forEach(m=>{box.appendChild(el("h4",null,m.title));box.appendChild(speechBar(()=>m.title+". "+m.text.join(" "),T("readMyth")));m.text.forEach(t0=>box.appendChild(citeText("p","myth",t0,e)))});
+    if(e.myths&&e.myths.length){const box=el("div");e.myths.forEach(m=>{box.appendChild(el("h4",null,m.title));m.text.forEach(t0=>box.appendChild(citeText("p","myth",t0,e)))});
       if(e.history)box.prepend(el("p","legend-note",T("legendNote")));
       sec(mainCol,CT[2]||(e.cat==="myths"||e.cat==="places"?T("narrativeTitle"):T("mythsDefault")),box,e.history?"legend-sec":"")}
     if(e.frags&&e.frags.length){const b=el("div","frags");e.frags.forEach(f=>{const d=el("div","frag");const pg=el("p","frag-gr",f.gr);pg.lang="grc";d.appendChild(pg);d.appendChild(el("p","frag-el",f.el));d.appendChild(el("p","frag-ref","— "+f.ref+(f.verified?T("fragChecked"):T("fragUnchecked"))));if(f.note)d.appendChild(el("p","frag-note",f.note));b.appendChild(d)});sec(mainCol,T("fragsTitle"),b,"frags-sec")}
@@ -239,6 +306,6 @@
   search.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>{const q=search.value.trim();
     if(!q)return;const h="#/s/"+encodeURIComponent(q);if(location.hash.startsWith("#/s/"))location.replace(h);else location.hash=h;},250)});
   search.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&search.value.trim()){clearTimeout(tm);go("#/s/"+encodeURIComponent(search.value.trim()))}});
-  const start=()=>{Tree.init();registerSW();window.addEventListener("hashchange",route);route()};
+  const start=()=>{Tree.init();registerSW();window.addEventListener("hashchange",()=>{stopActiveAudio();route()});route()};
   if(typeof Lang!=="undefined")Lang.init(start);else start();
 })();
