@@ -914,7 +914,9 @@
         document.createTextNode(" · "),
         (() => { const a = document.createElement("a"); a.href = kHref; a.textContent = t("allEntries"); return a; })(),
         document.createTextNode(" · "),
-        (() => { const a = document.createElement("a"); a.href = "https://oikoslabs.github.io/"; a.textContent = "← Oikos Labs"; return a; })()
+        (() => { const a = document.createElement("a"); a.href = "https://oikoslabs.github.io/"; a.textContent = "← Oikos Labs"; return a; })(),
+        document.createTextNode(" · "),
+        (() => { const a = document.createElement("a"); a.href = "https://vibez.gr/p/elliniki-mithologhia-jpt98"; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "display:inline-block;line-height:0;vertical-align:middle"; const im = document.createElement("img"); im.src = "https://vibez.gr/p/jpt98/badge/votes.svg?lang=auto"; im.height = 20; im.loading = "lazy"; im.alt = "Vibez"; im.style.maxWidth = "100%"; a.append(im); return a; })()
       );
     }
     const lb = document.getElementById("lang-toggle");
