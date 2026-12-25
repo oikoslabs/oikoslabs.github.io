@@ -75,7 +75,7 @@ const IMAGES = {
 "file": "Mosaïque murale Mnémosyne.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Mosa%C3%AFque_murale_Mn%C3%A9mosyne.jpg",
 "license": "CC0",
-"artist": "Unknown authorUnknown author"
+"artist": "Unknown author"
 },
 "themis": {
 "src": "images/themis.jpg",
@@ -110,7 +110,7 @@ const IMAGES = {
 "file": "Zeus Otricoli Pio-Clementino Inv257.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Zeus_Otricoli_Pio-Clementino_Inv257.jpg",
 "license": "Public domain",
-"artist": "Unknown artistUnknown artist"
+"artist": "Unknown artist"
 },
 "hera": {
 "src": "images/hera.jpg",
@@ -180,7 +180,7 @@ const IMAGES = {
 "file": "Ο Άρης (Borghese-Λούβρου).jpg",
 "page": "https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%86%CF%81%CE%B7%CF%82_(Borghese-%CE%9B%CE%BF%CF%8D%CE%B2%CF%81%CE%BF%CF%85).jpg",
 "license": "CC BY-SA 4.0",
-"artist": "Wikipedia  Commons"
+"artist": "Wikipedia Commons"
 },
 "hermes": {
 "src": "images/hermes.jpg",
@@ -229,7 +229,7 @@ const IMAGES = {
 "file": "Cropped image of the goddess Hebe.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Cropped_image_of_the_goddess_Hebe.jpg",
 "license": "CC BY-SA 4.0",
-"artist": "Unknown authorUnknown author"
+"artist": "Unknown author"
 },
 "eirene": {
 "src": "images/eirene.jpg",
@@ -271,14 +271,14 @@ const IMAGES = {
 "file": "Dionysos Horai Louvre MR720.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Dionysos_Horai_Louvre_MR720.jpg",
 "license": "Public domain",
-"artist": "Unknown authorUnknown author"
+"artist": "Unknown author"
 },
 "thanatos": {
 "src": "images/thanatos.jpg",
 "file": "Column temple Artemis Ephesos BM Sc1206 n3.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Column_temple_Artemis_Ephesos_BM_Sc1206_n3.jpg",
 "license": "CC BY 2.5",
-"artist": "Unknown artistUnknown artist"
+"artist": "Unknown artist"
 },
 "hypnos": {
 "src": "images/hypnos.jpg",
@@ -411,7 +411,7 @@ const IMAGES = {
 "file": "Helen of Sparta boards a ship for Troy fresco from the House of the Tragic Poet in Pompeii.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Helen_of_Sparta_boards_a_ship_for_Troy_fresco_from_the_House_of_the_Tragic_Poet_in_Pompeii.jpg",
 "license": "Public domain",
-"artist": "Unknown authorUnknown author"
+"artist": "Unknown author"
 },
 "agamemnon": {
 "src": "images/agamemnon.jpg",
@@ -544,7 +544,7 @@ const IMAGES = {
 "file": "Narcissus on a Pompeian fresco.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Narcissus_on_a_Pompeian_fresco.jpg",
 "license": "CC0",
-"artist": "Unknown authorUnknown author"
+"artist": "Unknown author"
 },
 "pandora": {
 "src": "images/pandora.jpg",
@@ -579,7 +579,7 @@ const IMAGES = {
 "file": "Danae gold shower Louvre CA925.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Danae_gold_shower_Louvre_CA925.jpg",
 "license": "Public domain",
-"artist": "Unknown artistUnknown artist"
+"artist": "Unknown artist"
 },
 "andromeda": {
 "src": "images/andromeda.jpg",
@@ -670,7 +670,7 @@ const IMAGES = {
 "file": "Scylla Louvre CA1341.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Scylla_Louvre_CA1341.jpg",
 "license": "Public domain",
-"artist": "Unknown artistUnknown artist"
+"artist": "Unknown artist"
 },
 "charybdis": {
 "src": "images/charybdis.jpg",
