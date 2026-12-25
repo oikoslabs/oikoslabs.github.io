@@ -398,3 +398,58 @@ footer nav a { color: var(--muted); }
   .header-inner nav a { padding: 8px 4px; }
   .header-inner.has-wide-nav nav a { padding: 8px 3px; }
 }
+
+/* v12: mobile menu button */
+.menu-btn { display: none; }
+@media (max-width: 759px) {
+  .header-inner.has-menu-btn { gap: 6px; flex-wrap: wrap; }
+  .header-inner.has-menu-btn .brand { gap: 8px; font-size: 16px; }
+  .header-inner.has-menu-btn .brand img { width: 36px; height: 36px; }
+  .header-inner.has-menu-btn .lang-switch a { min-width: 32px; padding: 0 6px; }
+  .header-inner.has-menu-btn .theme-btn { width: 38px; height: 38px; }
+  .header-inner.has-menu-btn .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 38px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font: 700 14px/1 var(--font);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .header-inner.has-menu-btn .menu-btn .menu-ico { font-size: 17px; line-height: 1; }
+  .header-inner.has-menu-btn.menu-open .menu-btn { background: var(--green-soft); border-color: var(--green); }
+  .header-inner.has-menu-btn:not(.menu-open) > nav { display: none; }
+  .header-inner.has-menu-btn.menu-open > nav {
+    display: flex;
+    order: 3;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .header-inner.has-menu-btn.menu-open > nav a,
+  .header-inner.has-menu-btn.has-wide-nav.menu-open > nav a {
+    display: block;
+    padding: 12px 14px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+  /* keep the longer "✕ Κλείσιμο" state from changing the button width */
+  .header-inner.has-menu-btn .menu-btn { min-width: 104px; justify-content: center; }
+}
+@media (max-width: 374px) {
+  header > .header-inner.has-menu-btn { padding-inline: 10px; gap: 5px; }
+  .header-inner.has-menu-btn .brand { gap: 6px; font-size: 15px; }
+  .header-inner.has-menu-btn .brand img { width: 32px; height: 32px; }
+  .header-inner.has-menu-btn .lang-switch a { min-width: 30px; padding: 0 5px; }
+  .header-inner.has-menu-btn .theme-btn { width: 36px; height: 36px; }
+  .header-inner.has-menu-btn .menu-btn { min-width: 98px; padding: 0 7px; height: 36px; }
+}
