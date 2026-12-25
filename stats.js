@@ -27,42 +27,97 @@
       return 'other';
     }
 
-    function norm(raw) {
-      var s = String(raw || '').trim().toLowerCase();
-      if (!s) return '';
-      if (s === 'vibez.gr' || s === 'www.vibez.gr' || s === 'vibez_gr' || s === 'vibezgr') return 'vibez';
-      if (s === 'eftiaksa.gr' || s === 'www.eftiaksa.gr' || s === 'eftiaksa_gr' || s === 'eftiaksagr' || s === 'eftiaxa' || s === 'eftiaxa.gr') return 'eftiaksa';
-      if (s === 'google' || s.indexOf('google.') === 0 || s.indexOf('.google.') !== -1) return 'google';
-      var known = ['tiktok', 'facebook', 'instagram', 'telegram', 'viber', 'reddit', 'pinterest', 'vibez', 'eftiaksa', 'google', 'bing', 'direct', 'other'];
-      if (known.indexOf(s) !== -1) return s;
-      return 'other';
+    var OIKOS_KNOWN_WORDS = ['tiktok', 'facebook', 'instagram', 'telegram', 'viber', 'reddit', 'pinterest', 'sofisstore', 'play', 'pwastore', 'invite', 'vibez', 'eftiaksa', 'google', 'bing', 'duckduckgo', 'yahoo', 'x', 'youtube', 'linkedin', 'github', 'alternativeto', 'dwrean', 'oikoslabs', 'other', 'direct'];
+    function oikosKnown(h) {
+      var rules = [
+        ['vibez', ['vibez.gr']],
+        ['eftiaksa', ['eftiaksa.gr', 'eftiaxa.gr']],
+        ['bing', ['bing.com']],
+        ['duckduckgo', ['duckduckgo.com', 'duck.com']],
+        ['facebook', ['facebook.com', 'fb.com', 'fb.me', 'messenger.com']],
+        ['instagram', ['instagram.com']],
+        ['tiktok', ['tiktok.com']],
+        ['reddit', ['reddit.com', 'redd.it']],
+        ['telegram', ['telegram.org', 'telegram.me', 't.me']],
+        ['viber', ['viber.com']],
+        ['x', ['x.com', 'twitter.com', 't.co']],
+        ['youtube', ['youtube.com', 'youtu.be', 'youtube-nocookie.com']],
+        ['linkedin', ['linkedin.com', 'lnkd.in']],
+        ['pinterest', ['pinterest.com', 'pin.it']],
+        ['github', ['github.com']],
+        ['alternativeto', ['alternativeto.net']],
+        ['dwrean', ['dwrean.net', 'dwrean.gr']]
+      ];
+      if (h === 'google' || /^google\.(com?\.)?[a-z]{2,3}$/.test(h) || /\.google\.(com?\.)?[a-z]{2,3}$/.test(h) || h.indexOf('googlequicksearchbox') !== -1) return 'google';
+      if (h === 'yahoo' || /^yahoo\.(com?\.)?[a-z]{2,3}$/.test(h) || /\.yahoo\.(com?\.)?[a-z]{2,3}$/.test(h)) return 'yahoo';
+      if (h === 'pinterest' || /(^|\.)pinterest\.(com?\.)?[a-z]{2,3}$/.test(h)) return 'pinterest';
+      for (var i = 0; i < rules.length; i++) {
+        var name = rules[i][0], doms = rules[i][1];
+        if (h === name && name !== 'x') return name;
+        for (var j = 0; j < doms.length; j++) {
+          var d = doms[j];
+          if (h === d || h.slice(-(d.length + 1)) === '.' + d) return name;
+        }
+      }
+      if (/^(com|org)\./.test(h)) {
+        if (h.indexOf('facebook') !== -1) return 'facebook';
+        if (h.indexOf('instagram') !== -1) return 'instagram';
+        if (h.indexOf('telegram') !== -1) return 'telegram';
+        if (h.indexOf('reddit') !== -1) return 'reddit';
+        if (h.indexOf('twitter') !== -1) return 'x';
+        if (h.indexOf('viber') !== -1) return 'viber';
+        if (h.indexOf('pinterest') !== -1) return 'pinterest';
+        if (h.indexOf('linkedin') !== -1) return 'linkedin';
+        if (h.indexOf('youtube') !== -1) return 'youtube';
+      }
+      if (h === 'twitter') return 'x';
+      if (h === 'eftiaksa_gr' || h === 'eftiaksagr' || h === 'eftiaxa') return 'eftiaksa';
+      if (h === 'vibez_gr' || h === 'vibezgr') return 'vibez';
+      return '';
+    }
+    function oikosCleanHost(h) {
+      h = String(h || '').toLowerCase().replace(/\.$/, '');
+      var prev;
+      do { prev = h; h = h.replace(/^(www\d?|m|mobile)\./, ''); } while (h !== prev);
+      if (!h || h.length > 60) return '';
+      if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(h)) return '';
+      if (/^\d+(\.\d+){3}$/.test(h)) return '';
+      if (!/[a-z]/.test(h.split('.').pop())) return '';
+      if (h === 'localhost' || /\.(localhost|local|internal|lan|home|arpa)$/.test(h)) return '';
+      return h;
+    }
+    function normalizeOikosSource(raw, selfHost) {
+      var s = String(raw == null ? '' : raw).trim().toLowerCase();
+      if (!s) return 'direct';
+      if (s.length > 300) return 'other';
+      if (/^[a-z][a-z0-9+.-]*:\/\//.test(s)) {
+        var m = /^[a-z][a-z0-9+.-]*:\/\/([^\/?#]*)/.exec(s);
+        s = m ? m[1] : '';
+        if (!s) return 'other';
+      }
+      if (s.indexOf('@') !== -1) s = s.slice(s.lastIndexOf('@') + 1);
+      s = s.split(/[\/?#]/)[0].replace(/:\d+$/, '');
+      if (!s) return 'other';
+      if (s === 'oikoslabs.github.io' || (selfHost && s === String(selfHost).toLowerCase())) return 'direct';
+      if (OIKOS_KNOWN_WORDS.indexOf(s) !== -1) return s;
+      var stripped = s.replace(/^(www\d?|m|mobile)\./, '');
+      if (stripped === 'oikoslabs.github.io') return 'direct';
+      var k = oikosKnown(s) || oikosKnown(stripped);
+      if (k) return k;
+      return oikosCleanHost(s) || 'other';
     }
 
     function fromReferrer() {
       var ref = '';
       try { ref = document.referrer || ''; } catch (e) { ref = ''; }
       if (!ref) return 'direct';
-      var u;
-      try { u = new URL(ref); } catch (e) { return 'other'; }
-      var h = String(u.hostname || '').toLowerCase();
-      if (!h || h === host || h === 'oikoslabs.github.io') return 'direct';
-      if (h === 'eftiaksa.gr' || h === 'www.eftiaksa.gr') return 'eftiaksa';
-      if (h === 'vibez.gr' || h === 'www.vibez.gr') return 'vibez';
-      if (h === 'google.com' || h.indexOf('.google.') !== -1 || h.indexOf('google.') === 0) return 'google';
-      if (h === 'bing.com' || h.indexOf('.bing.com') !== -1) return 'bing';
-      if (h.indexOf('facebook.') !== -1 || h === 'fb.com' || h.indexOf('.fb.com') !== -1) return 'facebook';
-      if (h.indexOf('instagram.') !== -1) return 'instagram';
-      if (h.indexOf('tiktok.') !== -1) return 'tiktok';
-      if (h.indexOf('reddit.') !== -1) return 'reddit';
-      if (h.indexOf('t.me') === 0 || h.indexOf('telegram.') !== -1) return 'telegram';
-      if (h.indexOf('viber.') !== -1) return 'viber';
-      return 'other';
+      return normalizeOikosSource(ref, host);
     }
 
     function source() {
       var params = new URLSearchParams(loc.search || '');
       var raw = params.get('src') || params.get('utm_source') || '';
-      if (raw) return norm(raw) || 'other';
+      if (raw) return normalizeOikosSource(raw);
       return fromReferrer();
     }
 
