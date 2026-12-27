@@ -474,3 +474,76 @@ footer nav a { color: var(--muted); }
   .faq-list p, .kat-section > p, .kat-caption { max-width: 76ch; }
   .steps, .faq-list, .feature-list, .audience-list { max-width: 1100px; }
 }
+
+/* v15: Apps submenu in header nav */
+header { position: relative; z-index: 30; }
+.nav-drop { position: relative; display: flex; align-items: center; }
+.nav-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 15px/1.55 var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-drop-btn:hover, .nav-drop-btn.is-current, .nav-drop.is-open > .nav-drop-btn { color: var(--ink); background: var(--green-soft); }
+.nav-caret { font-size: 11px; line-height: 1; transition: transform .15s ease; }
+.nav-drop.is-open .nav-caret { transform: rotate(180deg); }
+.nav-drop-menu { display: none; }
+.nav-drop.is-open > .nav-drop-menu { display: flex; }
+@media (min-width: 760px) {
+  .header-inner .nav-drop-btn { padding: 8px 6px; font-size: 14px; }
+  .nav-drop-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 40;
+    min-width: 210px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  .header-inner .nav-drop-menu a,
+  .header-inner.has-wide-nav .nav-drop-menu a {
+    display: block;
+    padding: 9px 12px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 759px) {
+  .header-inner.has-menu-btn.menu-open > nav .nav-drop {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .header-inner.has-menu-btn.menu-open > nav .nav-drop-btn {
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 16px;
+    text-align: left;
+  }
+  .header-inner.has-menu-btn.menu-open > nav .nav-drop-menu {
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px 0 4px 14px;
+    padding-left: 8px;
+    border-left: 2px solid var(--line);
+  }
+  .header-inner.has-menu-btn.menu-open > nav .nav-drop-menu a,
+  .header-inner.has-menu-btn.has-wide-nav.menu-open > nav .nav-drop-menu a {
+    padding: 11px 12px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .nav-caret { transition: none; } }

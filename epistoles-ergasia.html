@@ -20,7 +20,7 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Έτοιμες Επιστολές Εργασίας — Παραίτηση, Άδεια, Δεδουλευμένα, Βεβαίωση | Oikos Labs">
   <meta name="twitter:description" content="Δωρεάν έτοιμες επιστολές προς τον εργοδότη: γραπτή παραίτηση, αίτηση κανονικής άδειας, αίτημα εξόφλησης δεδουλευμένων, δώρου ή επιδόματος, αίτημα βεβαίωσης προϋπηρεσίας. Τοπικά στη συσκευή σου.">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -466,13 +466,18 @@
       <a class="brand" href="index.html"><img src="icons/icon.svg" width="40" height="40" alt="">Oikos Labs</a>
       <nav aria-label="Κύρια πλοήγηση">
         <a href="index.html">Αρχική</a>
-        <a href="spitothiki.html">Σπιτοθήκη</a>
-        <a href="monlogistics.html">MonLogistics</a>
-        <a href="https://epitopou.pages.dev/" target="_blank" rel="noopener">EpiTopou</a>
-        <a href="kataggelia.html">Καταγγελία</a>
-        <a href="epistoles.html" aria-current="page">Επιστολές</a>
-        <a href="sos/">SOS QR</a>
-        <a href="mythologia/">Μυθολογία</a>
+        <div class="nav-drop">
+          <button class="nav-drop-btn is-current" type="button" aria-expanded="false" aria-controls="apps-menu" data-current="true">Εφαρμογές <span class="nav-caret" aria-hidden="true">▾</span></button>
+          <div class="nav-drop-menu" id="apps-menu">
+            <a href="spitothiki.html">Σπιτοθήκη</a>
+            <a href="monlogistics.html">MonLogistics</a>
+            <a href="https://epitopou.pages.dev/" target="_blank" rel="noopener">EpiTopou</a>
+            <a href="kataggelia.html">Καταγγελία</a>
+            <a href="epistoles.html" aria-current="page">Επιστολές</a>
+            <a href="sos/">SOS QR</a>
+            <a href="mythologia/">Μυθολογία</a>
+          </div>
+        </div>
         <a href="privacy.html">Απόρρητο</a>
         <a href="contact.html">Επικοινωνία</a>
       </nav>
@@ -1104,7 +1109,7 @@
       renderOutputs();
     })();
   </script>
-<script defer src="menu.js?v=1"></script>
+<script defer src="menu.js?v=2"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "eb60aeccbb9b4c3ca00c6c303d46751a"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="/stats.js?v=2" defer></script>
 </body>
