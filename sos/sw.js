@@ -1,5 +1,5 @@
 // Change VERSION on every deploy so users get the update prompt.
-const VERSION = 'oikos-sos-2026-12-27-9';
+const VERSION = 'oikos-sos-2026-12-27-10';
 const ASSETS = ['./', './index.html', './qrcode.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', e => {
@@ -12,7 +12,8 @@ self.addEventListener('message', e => { if (e.data === 'SKIP_WAITING') self.skip
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html') || new URL(req.url).pathname.endsWith('/manifest.json');
+  if (new URL(req.url).pathname.endsWith('/manifest.json')) { e.respondWith(fetch(req).catch(() => caches.match('./manifest.json'))); return; }
+  const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (isHTML) {
     e.respondWith(fetch(req).then(res => {
       const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res;
