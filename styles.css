@@ -547,3 +547,23 @@ header { position: relative; z-index: 30; }
   }
 }
 @media (prefers-reduced-motion: reduce) { .nav-caret { transition: none; } }
+
+/* Discreet Oikos Labs endorsement on app pages */
+.oikos-endorsement {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  vertical-align: middle;
+}
+.oikos-endorsement img { display: block; flex: none; width: 22px; height: 22px; border-radius: 5px; }
+.oikos-endorsement:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+footer .oikos-endorsement { margin: 0; }
+@media print { .oikos-endorsement { display: none !important; } }

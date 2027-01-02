@@ -1,6 +1,6 @@
 // Change VERSION on every deploy so users get the update prompt.
-const VERSION = 'oikos-sos-2026-12-27-10';
-const ASSETS = ['./', './index.html', './qrcode.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
+const VERSION = 'oikos-sos-2027-01-02-11';
+const ASSETS = ['./', './index.html', './qrcode.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png', '../icons/icon.svg'];
 
 self.addEventListener('install', e => {
   self.skipWaiting(); e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)));

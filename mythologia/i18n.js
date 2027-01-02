@@ -959,6 +959,21 @@
         (() => { const a = document.createElement("a"); a.href = "https://vibez.gr/p/elliniki-mithologhia-jpt98"; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "display:inline-block;line-height:0;vertical-align:middle"; const im = document.createElement("img"); im.src = "https://vibez.gr/p/jpt98/badge/votes.svg?lang=auto"; im.height = 20; im.loading = "lazy"; im.alt = "Vibez"; im.style.maxWidth = "100%"; a.append(im); return a; })(), " · ", (() => { const a = document.createElement("a"); a.href = "https://eftiaksa.gr/projects/elliniki-mithologhia-1da0f5feffae9d6cfd4daed6#project-support"; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "display:inline-block;line-height:0;vertical-align:middle"; const im = document.createElement("img"); im.src = "https://eftiaksa.gr/projects/elliniki-mithologhia-1da0f5feffae9d6cfd4daed6/badge.svg?action=vote&theme=dark"; im.height = 24; im.loading = "lazy"; im.alt = "Ψήφισε το Ελληνική Μυθολογία στο Έφτιαξα"; im.style.cssText = "max-width:100%;width:auto"; a.append(im); return a; })()
       );
     }
+    if (ft) {
+      for (const code of ["el", "en"]) {
+        const a = document.createElement("a");
+        a.className = "oikos-endorsement oikos-endorsement-footer";
+        a.setAttribute("data-oikos-lang", code);
+        a.href = code === "en" ? "../en/" : "../";
+        const im = document.createElement("img");
+        im.src = "../icons/icon.svg"; im.width = 22; im.height = 22; im.alt = "";
+        im.setAttribute("aria-hidden", "true");
+        const sp = document.createElement("span");
+        sp.textContent = code === "en" ? "by Oikos Labs" : "από την Oikos Labs";
+        a.append(im, sp);
+        ft.append(a);
+      }
+    }
     const lb = document.getElementById("lang-toggle");
     if (lb) {
       lb.querySelectorAll("span").forEach(sp => sp.classList.toggle("active", sp.dataset.l === cur));

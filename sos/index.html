@@ -150,6 +150,14 @@ body.emergency #emg{display:block;margin:0 auto}
   .st-badge{border:0.6mm solid #c62828;color:#c62828;border-radius:2mm;font-weight:900;font-size:12pt;padding:0.6mm 3mm}
   .st-badge.b112{background:#c62828;color:#fff}
 }
+/* Oikos Labs endorsement: editor only, never printed */
+.oikos-endorsement{display:flex;width:fit-content;max-width:100%;align-items:center;gap:7px;margin:8px 0 10px;color:#ccc;font-size:13px;font-weight:500;line-height:1.4;text-decoration:none}
+.oikos-endorsement img{display:block;flex:none;width:22px;height:22px;border-radius:5px}
+.oikos-endorsement:hover{text-decoration:underline;text-underline-offset:3px}
+.oikos-endorsement:focus-visible{outline:2px solid #74c69d;outline-offset:3px}
+.oikos-endorsement-footer{margin:16px auto 0}
+html[lang="en"] [data-oikos-lang="el"],html:not([lang="en"]) [data-oikos-lang="en"],body.emergency .oikos-endorsement{display:none}
+@media print{.oikos-endorsement{display:none!important}}
 </style>
 </head>
 <body>
@@ -161,6 +169,7 @@ body.emergency #emg{display:block;margin:0 auto}
       <button type="button" data-lang="EN" aria-pressed="false">EN</button>
     </div>
   </header>
+  <a class="oikos-endorsement" data-oikos-lang="el" href="../"><img src="../icons/icon.svg" width="22" height="22" alt="" aria-hidden="true"><span>από την Oikos Labs</span></a><a class="oikos-endorsement" data-oikos-lang="en" href="../en/"><img src="../icons/icon.svg" width="22" height="22" alt="" aria-hidden="true"><span>by Oikos Labs</span></a>
   <p class="sub" data-t="intro"></p>
 
   <div class="desk-grid">
@@ -204,6 +213,7 @@ body.emergency #emg{display:block;margin:0 auto}
   <p class="note" data-t="disclaimer"></p>
   <p class="note"><span data-t="privacy"></span><br><button type="button" class="del" id="del" data-t="delete"></button></p>
   <p class="brand"><a href="https://oikoslabs.github.io/">← Oikos Labs</a></p>
+  <a class="oikos-endorsement oikos-endorsement-footer" data-oikos-lang="el" href="../"><img src="../icons/icon.svg" width="22" height="22" alt="" aria-hidden="true"><span>από την Oikos Labs</span></a><a class="oikos-endorsement oikos-endorsement-footer" data-oikos-lang="en" href="../en/"><img src="../icons/icon.svg" width="22" height="22" alt="" aria-hidden="true"><span>by Oikos Labs</span></a>
   <button type="button" id="installBtn" hidden>📲 Εγκατάσταση εφαρμογής</button>
   <p id="installHint" hidden></p>
   <p class="eftiaksa-badge">
